@@ -55,8 +55,7 @@ DATABASES = {"default": {
     "PORT": os.environ["DB_PORT"],
 }}
 if os.getenv("DB_SSL") == "1":
-    DATABASES["default"]["OPTIONS"] = {
-        "ssl_mode": "VERIFY_IDENTITY", "ssl": {"ca": certifi.where()}}
+    DATABASES["default"]["OPTIONS"] = {"ssl": {"ca": certifi.where()}}
 
 AUTH_USER_MODEL = "accounts.User"
 AUTH_PASSWORD_VALIDATORS = [
