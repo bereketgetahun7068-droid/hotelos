@@ -13,6 +13,7 @@ from billing.models import Charge, balance
 from rooms.models import Room
 from .forms import StayForm, TransferForm, WalkInForm
 from .models import Guest, Reservation
+from housekeeping.models import Task
 
 staff = role_required("Manager", "Receptionist")
 
@@ -89,6 +90,7 @@ def stay(request, pk):
                 booking.save()
                 old.status, old.cleaning = "available", "dirty"
                 old.save()
+                Task.open_for(old, "departure")
                 new.status = "occupied"
                 new.save()
                 record(request, "moved room", f"{booking.reference}: {old} to {new}")
@@ -146,6 +148,7 @@ def check_out(request, pk):
         room.status = "available"
         room.cleaning = "dirty"
         room.save()
+        Task.open_for(room, "departure")
         record(request, "checked out", booking)
         messages.success(request, f"{booking.guest} checked out.")
     return redirect("frontdesk")

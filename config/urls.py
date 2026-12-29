@@ -6,7 +6,8 @@ from django.views.generic import TemplateView
 from billing.views import bill
 from reservations import views as desk
 from reservations.guest_views import guest_detail, guests
-from rooms.views import dashboard, housekeeping, mark_clean
+from rooms.views import dashboard
+from housekeeping import views as hk
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -23,8 +24,10 @@ urlpatterns = [
          {"new_status": "cancelled"}, name="cancel"),
     path("frontdesk/<int:pk>/no-show/", desk.close_booking,
          {"new_status": "no_show"}, name="no_show"),
-    path("housekeeping/", housekeeping, name="housekeeping"),
-    path("housekeeping/<int:pk>/clean/", mark_clean, name="mark_clean"),
+    path("housekeeping/", hk.board, name="housekeeping"),
+    path("housekeeping/generate/", hk.generate, name="generate"),
+    path("housekeeping/task/<int:pk>/", hk.task_action, name="task_action"),
+    path("housekeeping/found/", hk.found, name="found"),
     path("guests/", guests, name="guests"),
     path("guests/<int:pk>/", guest_detail, name="guest"),
     path("bill/<int:pk>/", bill, name="bill"),

@@ -1,17 +1,52 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Rooms to clean</h2>
-<ul class="list-group">
-  {% for room in rooms %}
-  <li class="list-group-item d-flex justify-content-between">
-    {{ room }}
-    <form method="post" action="{% url 'mark_clean' room.pk %}">
-      {% csrf_token %}
-      <button class="btn btn-sm btn-success">Mark clean</button>
-    </form>
-  </li>
-  {% empty %}
-  <li class="list-group-item">All rooms are clean.</li>
-  {% endfor %}
+<h2>Housekeeping</h2>
+{% if user.can_manage %}
+<form method="post" action="{% url 'generate' %}" class="mb-3">
+  {% csrf_token %}<button class="btn btn-primary">Create today's list</button>
+</form>
+{% endif %}
+{% for t in tasks %}
+<form method="post" action="{% url 'task_action' t.pk %}" class="card card-body mb-2">
+  {% csrf_token %}
+  <div><strong>{{ t.room }}</strong>: {{ t.get_kind_display }}, {{ t.get_status_display }}
+    {% if t.assigned_to %}({{ t.assigned_to }}){% endif %}
+    {% if t.defects %}<br>Defects: {{ t.defects }}{% endif %}
+    {% if t.inspection_note %}<br>Inspector: {{ t.inspection_note }}{% endif %}
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-2">
+    {% if user.can_manage and t.status == "pending" or user.can_manage and t.status == "assigned" %}
+      <select name="user" class="form-select w-auto">
+        {% for s in staff %}<option value="{{ s.pk }}">{{ s }}</option>{% endfor %}
+      </select>
+      <button name="action" value="assign" class="btn btn-secondary">Assign</button>
+    {% endif %}
+    {% if t.status == "assigned" %}
+      <button name="action" value="start" class="btn btn-primary">Start</button>
+    {% elif t.status == "in_progress" %}
+      <input name="note" class="form-control w-auto" placeholder="Defects, if any">
+      <button name="action" value="complete" class="btn btn-success">Complete</button>
+    {% elif t.status == "completed" and user.can_manage %}
+      <input name="note" class="form-control w-auto" placeholder="Inspection note">
+      <button name="action" value="pass" class="btn btn-success">Pass</button>
+      <button name="action" value="fail" class="btn btn-danger">Fail</button>
+    {% endif %}
+  </div>
+</form>
+{% empty %}
+<p>No open tasks.</p>
+{% endfor %}
+
+<h4 class="mt-4">Lost and found</h4>
+<ul>
+  {% for item in lost %}<li>{{ item.room }}: {{ item.description }}</li>{% empty %}<li>Nothing.</li>{% endfor %}
 </ul>
+<form method="post" action="{% url 'found' %}" class="d-flex flex-wrap gap-2">
+  {% csrf_token %}
+  <select name="room" class="form-select w-auto">
+    {% for r in rooms %}<option value="{{ r.pk }}">{{ r }}</option>{% endfor %}
+  </select>
+  <input name="description" class="form-control w-auto" placeholder="Item found" required>
+  <button class="btn btn-secondary">Add</button>
+</form>
 {% endblock %}

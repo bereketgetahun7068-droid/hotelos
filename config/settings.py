@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "rooms",
     "reservations",
     "billing",
+    "housekeeping",
 ]
 
 MIDDLEWARE = [
