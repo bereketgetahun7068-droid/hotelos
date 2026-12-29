@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
+from accounts.models import record
 from accounts.permissions import role_required
 from reservations.models import Reservation
 from .forms import ChargeForm, PaymentForm
@@ -28,6 +29,7 @@ def bill(request, pk):
             else:
                 item.reservation = booking
                 item.save()
+                record(request, f"added {kind}", f"{item.amount} ETB, {booking}")
                 return redirect("bill", pk=pk)
 
     return render(request, "bill.html", {

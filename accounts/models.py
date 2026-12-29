@@ -19,3 +19,17 @@ class User(AbstractUser):
     @property
     def can_manage(self):
         return self.has_role("Manager")
+
+
+class AuditLog(models.Model):
+    actor = models.ForeignKey(User, on_delete=models.PROTECT)
+    action = models.CharField(max_length=50)
+    target = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.actor} {self.action}: {self.target}"
+
+
+def record(request, action, target):
+    AuditLog.objects.create(actor=request.user, action=action, target=str(target)[:100])

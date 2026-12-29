@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from accounts.models import record
 from accounts.permissions import role_required
 from .models import Room
 
@@ -29,4 +30,5 @@ def mark_clean(request, pk):
     room = get_object_or_404(Room, pk=pk)
     room.cleaning = "clean"
     room.save(update_fields=["cleaning"])
+    record(request, "marked clean", room)
     return redirect("housekeeping")

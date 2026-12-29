@@ -3,6 +3,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from accounts.models import record
 from accounts.permissions import role_required
 from billing.models import Charge, balance
 from rooms.models import Room
@@ -37,6 +38,7 @@ def check_in(request, pk):
             description=f"{room}, {nights} night(s)",
             amount=nights * room.room_type.price,
         )
+        record(request, "checked in", booking)
         messages.success(request, f"{booking.guest} checked in.")
     return redirect("frontdesk")
 
@@ -57,5 +59,6 @@ def check_out(request, pk):
         room.status = "available"
         room.cleaning = "dirty"
         room.save()
+        record(request, "checked out", booking)
         messages.success(request, f"{booking.guest} checked out.")
     return redirect("frontdesk")
