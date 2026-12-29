@@ -82,3 +82,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
+from decimal import Decimal
+
+VAT_RATE = Decimal("0.15")
+SERVICE_RATE = Decimal("0.10")

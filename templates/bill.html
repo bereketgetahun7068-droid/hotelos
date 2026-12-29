@@ -1,23 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Bill: {{ booking }}</h2>
+<h2>Bill: {{ booking.reference }}, {{ booking }}</h2>
 <table class="table">
   {% for c in booking.charges.all %}
-  <tr><td>{{ c.description }}</td><td>{{ c.amount }} ETB</td></tr>
+  <tr><td>{{ c.description }}</td><td>{{ c.amount }}</td></tr>
   {% endfor %}
-  {% for p in booking.payments.all %}
-  <tr class="table-success"><td>Paid ({{ p.get_method_display }})</td><td>-{{ p.amount }} ETB</td></tr>
-  {% endfor %}
-  <tr><th>Balance</th><th>{{ balance }} ETB</th></tr>
+  <tr><td>Service charge</td><td>{{ t.service }}</td></tr>
+  <tr><td>VAT</td><td>{{ t.vat }}</td></tr>
+  <tr><th>Total</th><th>{{ t.total }}</th></tr>
+  <tr><td>Paid (after refunds)</td><td>{{ t.paid }}</td></tr>
+  <tr><th>Balance (ETB)</th><th>{{ t.balance }}</th></tr>
 </table>
-{% if booking.status == "checked_in" %}
-<form method="post" class="mb-4">
-  {% csrf_token %}{{ forms.charge.as_p }}
-  <button name="add_charge" class="btn btn-secondary">Add charge</button>
+{% if invoice %}<a class="btn btn-primary mb-3" href="{% url 'invoice' invoice.pk %}">Invoice {{ invoice.number }}</a>{% endif %}
+{% for kind, form in forms.items %}
+<form method="post" class="border rounded p-3 mb-3">
+  {% csrf_token %}<h5 class="text-capitalize">{{ kind }}</h5>{{ form.as_p }}
+  <button name="add_{{ kind }}" class="btn btn-secondary">Add {{ kind }}</button>
 </form>
-<form method="post">
-  {% csrf_token %}{{ forms.payment.as_p }}
-  <button name="add_payment" class="btn btn-success">Record payment</button>
-</form>
-{% endif %}
+{% endfor %}
 {% endblock %}

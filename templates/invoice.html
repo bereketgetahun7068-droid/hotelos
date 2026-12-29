@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Invoice {{ invoice.number }}</h2>
+<p>{{ booking.room.hotel }}<br>Guest: {{ booking.guest }}<br>
+{{ booking.check_in }} to {{ booking.check_out }}<br>Issued: {{ invoice.created_at|date:"Y-m-d H:i" }}</p>
+<table class="table">
+  {% for c in booking.charges.all %}<tr><td>{{ c.description }}</td><td>{{ c.amount }}</td></tr>{% endfor %}
+  <tr><td>Service charge</td><td>{{ invoice.service }}</td></tr>
+  <tr><td>VAT</td><td>{{ invoice.vat }}</td></tr>
+  <tr><th>Total (ETB)</th><th>{{ invoice.total }}</th></tr>
+</table>
+<h5>Receipt</h5>
+<ul>
+  {% for p in booking.payments.all %}
+  <li>{{ p.created_at|date:"Y-m-d" }}: {{ p.amount }} {{ p.get_method_display }} {{ p.reference }} {{ p.payer }}
+    {% for r in p.refunds.all %}<br>Refunded {{ r.amount }}: {{ r.reason }}{% endfor %}</li>
+  {% endfor %}
+</ul>
+<button class="btn btn-primary no-print" onclick="window.print()">Print / Save as PDF</button>
+{% endblock %}

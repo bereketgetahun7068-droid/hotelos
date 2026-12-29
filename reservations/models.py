@@ -69,8 +69,11 @@ class Reservation(models.Model):
     id_verified = models.BooleanField("ID verified", default=False)
     key_card = models.CharField(max_length=20, blank=True)
     late_checkout = models.TimeField(null=True, blank=True)
+    rate_plan = models.ForeignKey("billing.RatePlan", null=True, blank=True,
+                                  on_delete=models.PROTECT)
     checked_in_at = models.DateTimeField(null=True, blank=True, editable=False)
     checked_out_at = models.DateTimeField(null=True, blank=True, editable=False)
+
     def save(self, *args, **kwargs):
         if not self.reference:
             self.reference = "HT-" + uuid.uuid4().hex[:8].upper()

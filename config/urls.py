@@ -3,7 +3,7 @@ from django.contrib.auth import views as auth
 from django.urls import path
 from django.views.generic import TemplateView
 
-from billing.views import bill
+from billing.views import bill, invoice
 from reservations import views as desk
 from reservations.guest_views import guest_detail, guests
 from rooms.views import dashboard
@@ -31,4 +31,5 @@ urlpatterns = [
     path("guests/", guests, name="guests"),
     path("guests/<int:pk>/", guest_detail, name="guest"),
     path("bill/<int:pk>/", bill, name="bill"),
+    path("invoice/<int:pk>/", invoice, name="invoice"),
 ]

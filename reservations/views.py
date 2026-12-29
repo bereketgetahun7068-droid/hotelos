@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import record
 from accounts.permissions import role_required
-from billing.models import Charge, balance
+from billing.models import Charge, Invoice, balance, room_charge
 from rooms.models import Room
 from .forms import StayForm, TransferForm, WalkInForm
 from .models import Guest, Reservation
@@ -124,7 +124,7 @@ def check_in(request, pk):
         Charge.objects.create(
             reservation=booking,
             description=f"{room}, {nights} night(s)",
-            amount=nights * room.room_type.price,
+            amount=room_charge(booking),
         )
         record(request, "checked in", booking)
         messages.success(request, f"{booking.guest} checked in.")
@@ -144,6 +144,7 @@ def check_out(request, pk):
         booking.status = "checked_out"
         booking.checked_out_at = timezone.now()
         booking.save()
+        Invoice.issue(booking)
         room = Room.objects.select_for_update().get(pk=booking.room_id)
         room.status = "available"
         room.cleaning = "dirty"
