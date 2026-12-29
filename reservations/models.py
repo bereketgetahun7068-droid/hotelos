@@ -49,6 +49,9 @@ class Reservation(models.Model):
             return
         if self.status == "confirmed" and self.room.status == "maintenance":
             raise ValidationError("This room is under maintenance.")
+        if self.room.roomblock_set.filter(
+                start__lt=self.check_out, end__gt=self.check_in).exists():
+            raise ValidationError("This room is blocked for those dates.")
         clash = Reservation.objects.filter(
             room_id=self.room_id,
             status__in=self.ACTIVE,
