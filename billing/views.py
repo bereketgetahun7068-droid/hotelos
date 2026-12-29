@@ -1,13 +1,13 @@
-from django.contrib.admin.views.decorators import staff_member_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
+from accounts.permissions import role_required
 from reservations.models import Reservation
 from .forms import ChargeForm, PaymentForm
 from .models import balance
 
 
-@staff_member_required
+@role_required("Manager", "Receptionist")
 @transaction.atomic
 def bill(request, pk):
     bookings = Reservation.objects.all()

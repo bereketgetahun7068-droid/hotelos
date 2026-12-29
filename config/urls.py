@@ -1,3 +1,4 @@
+from django.contrib.auth import views as auth
 from django.contrib import admin
 from django.urls import path
 from django.views.generic import TemplateView
@@ -16,4 +17,6 @@ urlpatterns = [
     path("housekeeping/", housekeeping, name="housekeeping"),
     path("housekeeping/<int:pk>/clean/", mark_clean, name="mark_clean"),
     path("bill/<int:pk>/", bill, name="bill"),
+    path("login/", auth.LoginView.as_view(template_name="login.html"), name="login"),
+    path("logout/", auth.LogoutView.as_view(), name="logout"),
 ]

@@ -1,21 +1,22 @@
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+
+from accounts.permissions import role_required
+from billing.models import Charge, balance
 from rooms.models import Room
 from .models import Reservation
-from billing.models import Charge, balance
 
 
-@staff_member_required
+@role_required("Manager", "Receptionist")
 def frontdesk(request):
     bookings = Reservation.objects.select_related("guest", "room").filter(
         status__in=Reservation.ACTIVE).order_by("check_in")
     return render(request, "frontdesk.html", {"bookings": bookings})
 
 
-@staff_member_required
+@role_required("Manager", "Receptionist")
 @require_POST
 @transaction.atomic
 def check_in(request, pk):
@@ -40,7 +41,7 @@ def check_in(request, pk):
     return redirect("frontdesk")
 
 
-@staff_member_required
+@role_required("Manager", "Receptionist")
 @require_POST
 @transaction.atomic
 def check_out(request, pk):
