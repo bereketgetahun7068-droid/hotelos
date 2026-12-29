@@ -5,24 +5,32 @@
   <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %}">{{ message }}</div>
 {% endfor %}
 <div class="table-responsive">
-<table class="table table-striped">
-  <tr><th>Guest</th><th>Bill</th><th>Room</th><th>Arrives</th><th>Leaves</th><th>Action</th></tr>
+<table class="table table-striped align-middle">
+  <tr><th>Reference</th><th>Guest</th><th>Room</th><th>Arrives</th><th>Leaves</th><th>Action</th></tr>
   {% for b in bookings %}
   <tr>
-    <td>{{ b.guest }}</td>
-    <td><a href="{% url 'bill' b.pk %}">Bill</a></td>
+    <td><a href="{% url 'bill' b.pk %}">{{ b.reference }}</a></td>
+    <td>{{ b.guest }}{% if b.special_requests %}<br><small>{{ b.special_requests }}</small>{% endif %}</td>
     <td>{{ b.room }}</td>
     <td>{{ b.check_in }}</td>
     <td>{{ b.check_out }}</td>
     <td>
-      <form method="post" action="{% if b.status == 'confirmed' %}{% url 'check_in' b.pk %}{% else %}{% url 'check_out' b.pk %}{% endif %}">
+      <form method="post">
         {% csrf_token %}
-        <button class="btn btn-sm btn-primary">{% if b.status == "confirmed" %}Check in{% else %}Check out{% endif %}</button>
+        {% if b.status == "confirmed" %}
+          <button class="btn btn-sm btn-primary" formaction="{% url 'check_in' b.pk %}">Check in</button>
+          <button class="btn btn-sm btn-outline-danger" formaction="{% url 'cancel' b.pk %}"
+                  onclick="return confirm('Cancel this booking?')">Cancel</button>
+          <button class="btn btn-sm btn-outline-secondary" formaction="{% url 'no_show' b.pk %}"
+                  onclick="return confirm('Mark as no-show?')">No-show</button>
+        {% else %}
+          <button class="btn btn-sm btn-success" formaction="{% url 'check_out' b.pk %}">Check out</button>
+        {% endif %}
       </form>
     </td>
   </tr>
   {% empty %}
-  <tr><td colspan="5">No active bookings.</td></tr>
+  <tr><td colspan="6">No active bookings.</td></tr>
   {% endfor %}
 </table>
 </div>

@@ -1,5 +1,8 @@
+import uuid
+
 from django.core.exceptions import ValidationError
 from django.db import models
+
 from rooms.models import Room
 
 
@@ -18,14 +21,24 @@ class Reservation(models.Model):
         ("checked_in", "Checked in"),
         ("checked_out", "Checked out"),
         ("cancelled", "Cancelled"),
+        ("no_show", "No-show"),
     ]
+    SOURCES = [("walk_in", "Walk-in"), ("phone", "Phone"), ("website", "Website")]
     ACTIVE = ["confirmed", "checked_in"]
 
+    reference = models.CharField(max_length=12, unique=True, null=True, editable=False)
     guest = models.ForeignKey(Guest, on_delete=models.PROTECT)
     room = models.ForeignKey(Room, on_delete=models.PROTECT)
     check_in = models.DateField()
     check_out = models.DateField()
     status = models.CharField(max_length=20, choices=STATUS, default="confirmed")
+    source = models.CharField(max_length=10, choices=SOURCES, default="walk_in")
+    special_requests = models.TextField(blank=True)
+
+    def save(self, *args, **kwargs):
+        if not self.reference:
+            self.reference = "HT-" + uuid.uuid4().hex[:8].upper()
+        super().save(*args, **kwargs)
 
     def clean(self):
         if not (self.room_id and self.check_in and self.check_out):

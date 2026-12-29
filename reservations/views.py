@@ -1,3 +1,4 @@
+from django.utils import timezone
 from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
@@ -61,4 +62,19 @@ def check_out(request, pk):
         room.save()
         record(request, "checked out", booking)
         messages.success(request, f"{booking.guest} checked out.")
+    return redirect("frontdesk")
+@role_required("Manager", "Receptionist")
+@require_POST
+@transaction.atomic
+def close_booking(request, pk, new_status):
+    booking = get_object_or_404(Reservation.objects.select_for_update(), pk=pk)
+    if booking.status != "confirmed":
+        messages.error(request, "Only confirmed bookings can be changed.")
+    elif new_status == "no_show" and booking.check_in > timezone.localdate():
+        messages.error(request, "The arrival date has not come yet.")
+    else:
+        booking.status = new_status
+        booking.save()
+        record(request, booking.get_status_display().lower(), booking)
+        messages.success(request, f"{booking.reference}: {booking.get_status_display()}.")
     return redirect("frontdesk")
