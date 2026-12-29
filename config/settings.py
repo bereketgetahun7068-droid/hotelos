@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "accounts",
     "rooms",
     "reservations",
+    "billing",
 ]
 
 MIDDLEWARE = [

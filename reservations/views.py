@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from rooms.models import Room
 from .models import Reservation
+from billing.models import Charge, balance
 
 
 @staff_member_required
@@ -29,6 +30,12 @@ def check_in(request, pk):
         booking.save()
         room.status = "occupied"
         room.save()
+        nights = (booking.check_out - booking.check_in).days
+        Charge.objects.create(
+            reservation=booking,
+            description=f"{room}, {nights} night(s)",
+            amount=nights * room.room_type.price,
+        )
         messages.success(request, f"{booking.guest} checked in.")
     return redirect("frontdesk")
 
@@ -40,6 +47,8 @@ def check_out(request, pk):
     booking = get_object_or_404(Reservation.objects.select_for_update(), pk=pk)
     if booking.status != "checked_in":
         messages.error(request, "This guest is not checked in.")
+    elif balance(booking) > 0:
+        messages.error(request, f"Unpaid balance: {balance(booking)} ETB.")
     else:
         booking.status = "checked_out"
         booking.save()

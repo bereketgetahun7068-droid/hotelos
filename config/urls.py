@@ -4,6 +4,7 @@ from django.views.generic import TemplateView
 
 from reservations import views as desk
 from rooms.views import dashboard, housekeeping, mark_clean
+from billing.views import bill
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -14,4 +15,5 @@ urlpatterns = [
     path("frontdesk/<int:pk>/check-out/", desk.check_out, name="check_out"),
     path("housekeeping/", housekeeping, name="housekeeping"),
     path("housekeeping/<int:pk>/clean/", mark_clean, name="mark_clean"),
+    path("bill/<int:pk>/", bill, name="bill"),
 ]

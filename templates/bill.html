@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Bill: {{ booking }}</h2>
+<table class="table">
+  {% for c in booking.charges.all %}
+  <tr><td>{{ c.description }}</td><td>{{ c.amount }} ETB</td></tr>
+  {% endfor %}
+  {% for p in booking.payments.all %}
+  <tr class="table-success"><td>Paid ({{ p.get_method_display }})</td><td>-{{ p.amount }} ETB</td></tr>
+  {% endfor %}
+  <tr><th>Balance</th><th>{{ balance }} ETB</th></tr>
+</table>
+{% if booking.status == "checked_in" %}
+<form method="post" class="mb-4">
+  {% csrf_token %}{{ forms.charge.as_p }}
+  <button name="add_charge" class="btn btn-secondary">Add charge</button>
+</form>
+<form method="post">
+  {% csrf_token %}{{ forms.payment.as_p }}
+  <button name="add_payment" class="btn btn-success">Record payment</button>
+</form>
+{% endif %}
+{% endblock %}
