@@ -1,7 +1,7 @@
 from django.contrib.admin.views.decorators import staff_member_required
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 from .models import Room
-
 
 @staff_member_required
 def dashboard(request):
@@ -13,3 +13,16 @@ def dashboard(request):
         numbers.append([room.number for room in rooms])
     data = {"labels": labels, "counts": counts, "numbers": numbers}
     return render(request, "dashboard.html", {"data": data})
+@staff_member_required
+def housekeeping(request):
+    rooms = Room.objects.filter(cleaning="dirty").order_by("number")
+    return render(request, "housekeeping.html", {"rooms": rooms})
+
+
+@staff_member_required
+@require_POST
+def mark_clean(request, pk):
+    room = get_object_or_404(Room, pk=pk)
+    room.cleaning = "clean"
+    room.save(update_fields=["cleaning"])
+    return redirect("housekeeping")

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Front desk</h2>
+{% for message in messages %}
+  <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %}">{{ message }}</div>
+{% endfor %}
+<div class="table-responsive">
+<table class="table table-striped">
+  <tr><th>Guest</th><th>Room</th><th>Arrives</th><th>Leaves</th><th>Action</th></tr>
+  {% for b in bookings %}
+  <tr>
+    <td>{{ b.guest }}</td>
+    <td>{{ b.room }}</td>
+    <td>{{ b.check_in }}</td>
+    <td>{{ b.check_out }}</td>
+    <td>
+      <form method="post" action="{% if b.status == 'confirmed' %}{% url 'check_in' b.pk %}{% else %}{% url 'check_out' b.pk %}{% endif %}">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-primary">{% if b.status == "confirmed" %}Check in{% else %}Check out{% endif %}</button>
+      </form>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="5">No active bookings.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

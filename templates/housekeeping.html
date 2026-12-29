@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Rooms to clean</h2>
+<ul class="list-group">
+  {% for room in rooms %}
+  <li class="list-group-item d-flex justify-content-between">
+    {{ room }}
+    <form method="post" action="{% url 'mark_clean' room.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-sm btn-success">Mark clean</button>
+    </form>
+  </li>
+  {% empty %}
+  <li class="list-group-item">All rooms are clean.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

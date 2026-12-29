@@ -1,0 +1,51 @@
+from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+from rooms.models import Room
+from .models import Reservation
+
+
+@staff_member_required
+def frontdesk(request):
+    bookings = Reservation.objects.select_related("guest", "room").filter(
+        status__in=Reservation.ACTIVE).order_by("check_in")
+    return render(request, "frontdesk.html", {"bookings": bookings})
+
+
+@staff_member_required
+@require_POST
+@transaction.atomic
+def check_in(request, pk):
+    booking = get_object_or_404(Reservation.objects.select_for_update(), pk=pk)
+    room = Room.objects.select_for_update().get(pk=booking.room_id)
+    if booking.status != "confirmed":
+        messages.error(request, "Only confirmed bookings can check in.")
+    elif room.status != "available" or room.cleaning != "clean":
+        messages.error(request, f"{room} is not ready.")
+    else:
+        booking.status = "checked_in"
+        booking.save()
+        room.status = "occupied"
+        room.save()
+        messages.success(request, f"{booking.guest} checked in.")
+    return redirect("frontdesk")
+
+
+@staff_member_required
+@require_POST
+@transaction.atomic
+def check_out(request, pk):
+    booking = get_object_or_404(Reservation.objects.select_for_update(), pk=pk)
+    if booking.status != "checked_in":
+        messages.error(request, "This guest is not checked in.")
+    else:
+        booking.status = "checked_out"
+        booking.save()
+        room = Room.objects.select_for_update().get(pk=booking.room_id)
+        room.status = "available"
+        room.cleaning = "dirty"
+        room.save()
+        messages.success(request, f"{booking.guest} checked out.")
+    return redirect("frontdesk")
