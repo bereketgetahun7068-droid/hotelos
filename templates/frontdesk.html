@@ -1,22 +1,27 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Front desk</h2>
+<div class="d-flex justify-content-between">
+  <h2>Front desk</h2>
+  <a class="btn btn-primary align-self-center" href="{% url 'walk_in' %}">Walk-in booking</a>
+</div>
 {% for message in messages %}
   <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %}">{{ message }}</div>
 {% endfor %}
+{% for title, bookings in groups %}
+<h4 class="mt-4">{{ title }} ({{ bookings|length }})</h4>
 <div class="table-responsive">
 <table class="table table-striped align-middle">
-  <tr><th>Reference</th><th>Guest</th><th>Room</th><th>Arrives</th><th>Leaves</th><th>Action</th></tr>
   {% for b in bookings %}
   <tr>
     <td><a href="{% url 'bill' b.pk %}">{{ b.reference }}</a></td>
-    <td>{{ b.guest }}{% if b.special_requests %}<br><small>{{ b.special_requests }}</small>{% endif %}</td>
+    <td>{{ b.guest }}</td>
     <td>{{ b.room }}</td>
-    <td>{{ b.check_in }}</td>
-    <td>{{ b.check_out }}</td>
+    <td>{{ b.check_in }} to {{ b.check_out }}{% if b.late_checkout %}<br><small>Late: {{ b.late_checkout }}</small>{% endif %}</td>
+    <td>{{ b.due }} ETB</td>
     <td>
       <form method="post">
         {% csrf_token %}
+        <a class="btn btn-sm btn-outline-dark" href="{% url 'stay' b.pk %}">Manage</a>
         {% if b.status == "confirmed" %}
           <button class="btn btn-sm btn-primary" formaction="{% url 'check_in' b.pk %}">Check in</button>
           <button class="btn btn-sm btn-outline-danger" formaction="{% url 'cancel' b.pk %}"
@@ -30,8 +35,9 @@
     </td>
   </tr>
   {% empty %}
-  <tr><td colspan="6">No active bookings.</td></tr>
+  <tr><td>None.</td></tr>
   {% endfor %}
 </table>
 </div>
+{% endfor %}
 {% endblock %}

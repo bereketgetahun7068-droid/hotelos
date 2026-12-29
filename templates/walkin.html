@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Walk-in booking</h2>
+<form method="post" style="max-width: 420px">
+  {% csrf_token %}{{ form.as_p }}
+  <button class="btn btn-primary">Book</button>
+</form>
+{% endblock %}

@@ -66,7 +66,11 @@ class Reservation(models.Model):
     status = models.CharField(max_length=20, choices=STATUS, default="confirmed")
     source = models.CharField(max_length=10, choices=SOURCES, default="walk_in")
     special_requests = models.TextField(blank=True)
-
+    id_verified = models.BooleanField("ID verified", default=False)
+    key_card = models.CharField(max_length=20, blank=True)
+    late_checkout = models.TimeField(null=True, blank=True)
+    checked_in_at = models.DateTimeField(null=True, blank=True, editable=False)
+    checked_out_at = models.DateTimeField(null=True, blank=True, editable=False)
     def save(self, *args, **kwargs):
         if not self.reference:
             self.reference = "HT-" + uuid.uuid4().hex[:8].upper()
