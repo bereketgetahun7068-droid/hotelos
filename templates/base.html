@@ -16,6 +16,7 @@
         {% if user.is_authenticated %}
           {% if user.can_manage %}<a class="btn btn-outline-light" href="/dashboard/">Dashboard</a>{% endif %}
           {% if user.can_desk %}<a class="btn btn-outline-light" href="/frontdesk/">Front desk</a>{% endif %}
+                    {% if user.can_desk %}<a class="btn btn-outline-light" href="/guests/">Guests</a>{% endif %}
           {% if user.can_clean %}<a class="btn btn-outline-light" href="/housekeeping/">Housekeeping</a>{% endif %}
           {% if user.is_staff %}<a class="btn btn-warning" href="/admin/">Admin</a>{% endif %}
           <form method="post" action="{% url 'logout' %}">

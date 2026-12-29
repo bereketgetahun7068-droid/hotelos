@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ guest.full_name }} {% if guest.vip %}<span class="badge bg-warning text-dark">VIP</span>{% endif %}</h2>
+<p>{{ guest.phone }} {{ guest.email }}<br>
+Loyalty points: {{ guest.points }}<br>
+Preferences: {{ guest.preferences|default:"none" }}</p>
+
+<h4>Stay history</h4>
+<ul>
+  {% for r in guest.reservation_set.all %}
+  <li>{{ r.reference }}: {{ r.room }}, {{ r.check_in }} to {{ r.check_out }} ({{ r.get_status_display }})</li>
+  {% empty %}<li>No stays yet.</li>{% endfor %}
+</ul>
+
+<h4>Complaints and requests</h4>
+<ul>
+  {% for f in guest.feedback_set.all %}
+  <li>{{ f.get_kind_display }}: {{ f.message }} {% if f.resolved %}(resolved){% endif %}</li>
+  {% empty %}<li>None.</li>{% endfor %}
+</ul>
+<form method="post">
+  {% csrf_token %}{{ form.as_p }}
+  <button class="btn btn-secondary">Save</button>
+</form>
+{% endblock %}

@@ -2,17 +2,49 @@ import uuid
 
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Sum
 
 from rooms.models import Room
 
 
 class Guest(models.Model):
+    CONTACT = [("phone", "Phone"), ("email", "Email"), ("none", "Do not contact")]
+
     full_name = models.CharField(max_length=100)
     phone = models.CharField(max_length=20)
     email = models.EmailField(blank=True)
+    vip = models.BooleanField("VIP", default=False)
+    preferences = models.TextField(blank=True)
+    contact_preference = models.CharField(max_length=10, choices=CONTACT, default="phone")
+    marketing_consent = models.BooleanField(default=False)
+
+    def clean(self):
+        if self.pk is None and Guest.objects.filter(phone=self.phone).exists():
+            raise ValidationError("A guest with this phone number already exists.")
+
+    @property
+    def points(self):
+        return self.loyaltytransaction_set.aggregate(t=Sum("points"))["t"] or 0
 
     def __str__(self):
         return self.full_name
+
+
+class Feedback(models.Model):
+    KINDS = [("complaint", "Complaint"), ("request", "Service request"), ("review", "Feedback")]
+
+    guest = models.ForeignKey(Guest, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=10, choices=KINDS)
+    message = models.TextField()
+    resolved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class LoyaltyTransaction(models.Model):
+    guest = models.ForeignKey(Guest, on_delete=models.PROTECT)
+    points = models.IntegerField(help_text="Use a minus number when points are spent.")
+    reason = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Reservation(models.Model):

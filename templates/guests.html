@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Guests</h2>
+<form class="d-flex gap-2 mb-3">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Name or phone">
+  <button class="btn btn-primary">Search</button>
+</form>
+<ul class="list-group">
+  {% for g in guests %}
+  <li class="list-group-item">
+    <a href="{% url 'guest' g.pk %}">{{ g.full_name }}</a> ({{ g.phone }})
+    {% if g.vip %}<span class="badge bg-warning text-dark">VIP</span>{% endif %}
+  </li>
+  {% empty %}
+  <li class="list-group-item">No guests found.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
