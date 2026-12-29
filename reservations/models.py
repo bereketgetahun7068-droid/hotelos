@@ -1,0 +1,49 @@
+from django.core.exceptions import ValidationError
+from django.db import models
+from rooms.models import Room
+
+
+class Guest(models.Model):
+    full_name = models.CharField(max_length=100)
+    phone = models.CharField(max_length=20)
+    email = models.EmailField(blank=True)
+
+    def __str__(self):
+        return self.full_name
+
+
+class Reservation(models.Model):
+    STATUS = [
+        ("confirmed", "Confirmed"),
+        ("checked_in", "Checked in"),
+        ("checked_out", "Checked out"),
+        ("cancelled", "Cancelled"),
+    ]
+    ACTIVE = ["confirmed", "checked_in"]
+
+    guest = models.ForeignKey(Guest, on_delete=models.PROTECT)
+    room = models.ForeignKey(Room, on_delete=models.PROTECT)
+    check_in = models.DateField()
+    check_out = models.DateField()
+    status = models.CharField(max_length=20, choices=STATUS, default="confirmed")
+
+    def clean(self):
+        if not (self.room_id and self.check_in and self.check_out):
+            return
+        if self.check_out <= self.check_in:
+            raise ValidationError("Check-out must be after check-in.")
+        if self.status not in self.ACTIVE:
+            return
+        if self.status == "confirmed" and self.room.status == "maintenance":
+            raise ValidationError("This room is under maintenance.")
+        clash = Reservation.objects.filter(
+            room_id=self.room_id,
+            status__in=self.ACTIVE,
+            check_in__lt=self.check_out,
+            check_out__gt=self.check_in,
+        ).exclude(pk=self.pk)
+        if clash.exists():
+            raise ValidationError("This room is already booked for those dates.")
+
+    def __str__(self):
+        return f"{self.guest} - {self.room}"
