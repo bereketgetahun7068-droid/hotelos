@@ -13,6 +13,10 @@ def merge_guests(modeladmin, request, queryset):
         other.reservation_set.update(guest=keep)
         other.feedback_set.update(guest=keep)
         other.loyaltytransaction_set.update(guest=keep)
+        if other.user and not keep.user:
+            keep.user, other.user = other.user, None
+            other.save()
+            keep.save()
         record(request, "merged guest", f"{other} into {keep}")
         other.delete()
 

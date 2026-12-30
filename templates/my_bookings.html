@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My bookings</h2>
+{% for m in messages %}<div class="alert alert-info">{{ m }}</div>{% endfor %}
+{% for b in bookings %}
+<div class="card card-body mb-2">
+  <strong>{{ b.reference }}: {{ b.room }}</strong>
+  {{ b.check_in }} to {{ b.check_out }}, {{ b.get_status_display }}
+  {% if b.status == "confirmed" %}
+    {% if b.cancel_requested %}<em>Cancellation requested</em>{% else %}
+    <form method="post" action="{% url 'request_cancel' b.pk %}">
+      {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Request cancellation</button>
+    </form>{% endif %}
+  {% endif %}
+</div>
+{% empty %}<p>No bookings yet.</p>{% endfor %}
+
+<h4 class="mt-4">Service request or feedback</h4>
+<form method="post">{% csrf_token %}{{ feedback.as_p }}
+  <button name="send" class="btn btn-secondary">Send</button></form>
+
+<h4 class="mt-4">My profile ({{ guest.full_name }})</h4>
+<form method="post">{% csrf_token %}{{ profile.as_p }}
+  <button name="save_profile" class="btn btn-secondary">Save</button></form>
+{% endblock %}

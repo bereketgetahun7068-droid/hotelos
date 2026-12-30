@@ -1,9 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="hero p-5 text-center rounded-3">
-  <h1>Welcome to HotelOS</h1>
-  <p>Rooms, reservations and guest services in one place.</p>
-  <button id="hello" class="btn btn-warning">Check it works</button>
-  <p id="message" class="mt-3"></p>
+<div class="hero p-5 text-center rounded-3 mb-4">
+  <h1>{{ hotel.name|default:"HotelOS" }}</h1>
+  <p>{{ hotel.city }}</p>
+  <a class="btn btn-warning" href="{% url 'search' %}">Search rooms</a>
 </div>
+<div class="row g-3">
+  {% for t in types %}
+  <div class="col-md-4"><div class="card card-body">
+    <h5>{{ t.name }}</h5><p>Up to {{ t.capacity }} guests<br>{{ t.price }} ETB per night, before tax</p>
+  </div></div>
+  {% endfor %}
+</div>
+<h4 class="mt-4">Policies</h4>
+<ul>
+  <li>Check-in from 2:00 PM, check-out by 11:00 AM.</li>
+  <li>Bring a valid ID. You pay at the hotel.</li>
+  <li>To cancel, send a request from My bookings.</li>
+</ul>
 {% endblock %}

@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Sum
@@ -17,6 +18,8 @@ class Guest(models.Model):
     preferences = models.TextField(blank=True)
     contact_preference = models.CharField(max_length=10, choices=CONTACT, default="phone")
     marketing_consent = models.BooleanField(default=False)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                on_delete=models.SET_NULL, related_name="guest_profile")
 
     def clean(self):
         if self.pk is None and Guest.objects.filter(phone=self.phone).exists():
@@ -66,6 +69,7 @@ class Reservation(models.Model):
     status = models.CharField(max_length=20, choices=STATUS, default="confirmed")
     source = models.CharField(max_length=10, choices=SOURCES, default="walk_in")
     special_requests = models.TextField(blank=True)
+    cancel_requested = models.BooleanField(default=False)
     id_verified = models.BooleanField("ID verified", default=False)
     key_card = models.CharField(max_length=20, blank=True)
     late_checkout = models.TimeField(null=True, blank=True)

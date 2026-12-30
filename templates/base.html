@@ -13,17 +13,20 @@
     <div class="container">
       <a class="navbar-brand" href="/">HotelOS</a>
       <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-light" href="{% url 'search' %}">Rooms</a>
         {% if user.is_authenticated %}
+          {% if user.guest_profile %}<a class="btn btn-outline-light" href="{% url 'my_bookings' %}">My bookings</a>{% endif %}
           {% if user.can_manage %}<a class="btn btn-outline-light" href="/dashboard/">Dashboard</a>{% endif %}
-          {% if user.can_desk %}<a class="btn btn-outline-light" href="/frontdesk/">Front desk</a>{% endif %}
-                    {% if user.can_desk %}<a class="btn btn-outline-light" href="/guests/">Guests</a>{% endif %}
+          {% if user.can_desk %}<a class="btn btn-outline-light" href="/frontdesk/">Front desk</a>
+            <a class="btn btn-outline-light" href="/guests/">Guests</a>{% endif %}
           {% if user.can_clean %}<a class="btn btn-outline-light" href="/housekeeping/">Housekeeping</a>{% endif %}
           {% if user.is_staff %}<a class="btn btn-warning" href="/admin/">Admin</a>{% endif %}
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}<button class="btn btn-outline-light">Sign out</button>
           </form>
         {% else %}
-          <a class="btn btn-outline-light" href="{% url 'login' %}">Staff login</a>
+          <a class="btn btn-outline-light" href="{% url 'register' %}">Register</a>
+          <a class="btn btn-outline-light" href="{% url 'login' %}">Sign in</a>
         {% endif %}
       </div>
     </div>

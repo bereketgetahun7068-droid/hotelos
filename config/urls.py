@@ -1,17 +1,22 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth
 from django.urls import path
-from django.views.generic import TemplateView
 
 from billing.views import bill, invoice
 from reservations import views as desk
 from reservations.guest_views import guest_detail, guests
 from rooms.views import dashboard
 from housekeeping import views as hk
+from website import views as site
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", TemplateView.as_view(template_name="home.html")),
+    path("", site.home, name="home"),
+    path("search/", site.search, name="search"),
+    path("register/", site.register, name="register"),
+    path("book/<int:pk>/", site.book, name="book"),
+    path("my-bookings/", site.my_bookings, name="my_bookings"),
+    path("my-bookings/<int:pk>/cancel/", site.request_cancel, name="request_cancel"),
     path("login/", auth.LoginView.as_view(template_name="login.html"), name="login"),
     path("logout/", auth.LogoutView.as_view(), name="logout"),
     path("dashboard/", dashboard),
