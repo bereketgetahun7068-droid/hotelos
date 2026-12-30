@@ -152,6 +152,7 @@ def check_out(request, pk):
         Task.open_for(room, "departure")
         record(request, "checked out", booking)
         messages.success(request, f"{booking.guest} checked out.")
+        return redirect("bill", pk=pk)
     return redirect("frontdesk")
 
 
