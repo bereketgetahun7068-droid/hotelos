@@ -20,6 +20,8 @@
           {% if user.can_desk %}<a class="btn btn-outline-light" href="/frontdesk/">Front desk</a>
             <a class="btn btn-outline-light" href="/guests/">Guests</a>{% endif %}
           {% if user.can_clean %}<a class="btn btn-outline-light" href="/housekeeping/">Housekeeping</a>{% endif %}
+          {% if user.can_serve %}<a class="btn btn-outline-light" href="{% url 'pos' %}">POS</a>{% endif %}
+          {% if user.can_cook %}<a class="btn btn-outline-light" href="{% url 'kitchen' %}">Kitchen</a>{% endif %}
           {% if user.is_staff %}<a class="btn btn-warning" href="/admin/">Admin</a>{% endif %}
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}<button class="btn btn-outline-light">Sign out</button>

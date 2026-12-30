@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth
-from django.urls import path
+from django.urls import include, path
 
 from billing.views import bill, invoice
 from reservations import views as desk
@@ -37,4 +37,5 @@ urlpatterns = [
     path("guests/<int:pk>/", guest_detail, name="guest"),
     path("bill/<int:pk>/", bill, name="bill"),
     path("invoice/<int:pk>/", invoice, name="invoice"),
+    path("pos/", include("restaurant.urls")),
 ]

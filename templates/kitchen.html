@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Kitchen</h2>
+{% for l in lines %}
+<form method="post" action="{% url 'kitchen_advance' l.pk %}" class="card card-body mb-2">
+  {% csrf_token %}
+  <strong>{{ l.quantity }} x {{ l.item.name }} {{ l.modifier.name|default:"" }}</strong>
+  {{ l.order }} {{ l.order.table|default:"" }} {{ l.note }}
+  <button class="btn btn-primary mt-2">{% if l.status == "sent" %}Start preparing{% else %}Ready{% endif %}</button>
+</form>
+{% empty %}<p>Nothing to prepare.</p>{% endfor %}
+{% endblock %}
+{% block scripts %}<script>setTimeout(() => location.reload(), 20000);</script>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Receipt: {{ order.outlet }} {{ order }}</h3>
+<p>{{ order.created_at|date:"Y-m-d H:i" }}, {{ order.get_method_display }} {{ order.reference }}</p>
+<table class="table">
+  {% for l in order.items.all %}<tr><td>{{ l.quantity }} x {{ l.item.name }}</td><td>{{ l.line_total }}</td></tr>{% endfor %}
+  <tr><td>Discount</td><td>-{{ t.discount }}</td></tr>
+  <tr><td>Service</td><td>{{ t.service }}</td></tr>
+  <tr><td>VAT</td><td>{{ t.vat }}</td></tr>
+  <tr><th>Total</th><th>{{ order.total }}</th></tr>
+  {% for r in order.refunds.all %}<tr><td>Refund: {{ r.reason }}</td><td>-{{ r.amount }}</td></tr>{% endfor %}
+</table>
+<button class="btn btn-primary no-print" onclick="window.print()">Print</button>
+{% endblock %}

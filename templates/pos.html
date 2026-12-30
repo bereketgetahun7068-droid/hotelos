@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Point of sale</h2>
+{% for m in messages %}<div class="alert alert-info">{{ m }}</div>{% endfor %}
+<div class="card card-body mb-3">
+  <h5>Cashier shift: {% if shift %}open since {{ shift.opened_at|time:"H:i" }}{% else %}closed{% endif %}</h5>
+  <form method="post" action="{% url 'shift' %}">
+    {% csrf_token %}{{ cash.as_p }}
+    {% if shift %}<button name="action" value="close" class="btn btn-warning">Close shift (counted cash)</button>
+    {% else %}<button name="action" value="open" class="btn btn-success">Open shift (opening cash)</button>{% endif %}
+  </form>
+  {% if shift %}
+  <form method="post" action="{% url 'shift' %}" class="mt-2">
+    {% csrf_token %}{{ movement.as_p }}
+    <button name="action" value="move" class="btn btn-outline-secondary">Record cash in/out</button>
+  </form>{% endif %}
+</div>
+<h4>New order</h4>
+<form method="post" class="mb-3">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Start order</button></form>
+<h4>Open orders</h4>
+<ul>{% for o in open_orders %}<li><a href="{% url 'order' o.pk %}">{{ o }}</a>: {{ o.get_kind_display }} {{ o.table|default:"" }}</li>{% empty %}<li>None.</li>{% endfor %}</ul>
+<h4>Recent</h4>
+<ul>{% for o in recent %}<li><a href="{% url 'order' o.pk %}">{{ o }}</a>: {{ o.get_status_display }}, {{ o.total }}</li>{% empty %}<li>None.</li>{% endfor %}</ul>
+{% endblock %}

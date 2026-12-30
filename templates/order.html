@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ order }}: {{ order.get_status_display }}</h2>
+<p><a href="{% url 'pos' %}">Back</a> {{ order.outlet }} {{ order.table|default:"" }} {{ order.reservation|default:"" }}</p>
+{% for m in messages %}<div class="alert alert-danger">{{ m }}</div>{% endfor %}
+<table class="table">
+  {% for l in order.items.all %}
+  <tr><td>{{ l.quantity }} x {{ l.item.name }} {{ l.modifier.name|default:"" }} <small>{{ l.note }}</small></td>
+    <td>{{ l.get_status_display }}</td><td>{{ l.line_total }}</td>
+    <td>{% if order.status == "open" %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="line" value="{{ l.pk }}">
+        {% if l.status == "new" %}<button name="action" value="remove" class="btn btn-sm btn-outline-danger">Remove</button>
+        {% elif l.status == "ready" %}<button name="action" value="served" class="btn btn-sm btn-success">Served</button>{% endif %}
+      </form>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+<p>Items {{ t.gross }}, discount {{ t.discount }}, service {{ t.service }}, VAT {{ t.vat }}<br>
+<strong>Total {{ t.total }} ETB</strong></p>
+{% if order.status == "open" %}
+  <form method="post" class="border rounded p-3 mb-3">{% csrf_token %}{{ add.as_p }}
+    <button name="action" value="add" class="btn btn-primary">Add item</button>
+    <button name="action" value="send" class="btn btn-warning" formnovalidate>Send to kitchen</button></form>
+  <form method="post" class="border rounded p-3 mb-3">{% csrf_token %}{{ settle.as_p }}
+    <button name="action" value="settle" class="btn btn-success">Settle</button></form>
+  {% if user.can_manage %}
+  <form method="post" class="d-flex flex-wrap gap-2">{% csrf_token %}
+    <input name="discount" type="number" min="0" max="50" class="form-control w-auto" placeholder="Discount %">
+    <button name="action" value="discount" class="btn btn-secondary">Apply</button>
+    <input name="reason" class="form-control w-auto" placeholder="Void reason">
+    <button name="action" value="void" class="btn btn-danger">Void</button></form>
+  {% endif %}
+{% elif order.status == "settled" %}
+  <a class="btn btn-primary mb-3" href="{% url 'receipt' order.pk %}">Receipt</a>
+  {% if user.can_manage and order.method != "room" %}
+  <form method="post" class="d-flex flex-wrap gap-2">{% csrf_token %}
+    <input name="amount" class="form-control w-auto" placeholder="Refund amount">
+    <input name="reason" class="form-control w-auto" placeholder="Reason">
+    <button name="action" value="refund" class="btn btn-danger">Refund</button></form>
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -20,6 +20,14 @@ class User(AbstractUser):
     def can_manage(self):
         return self.has_role("Manager")
 
+    @property
+    def can_serve(self):
+        return self.has_role("Manager", "Waiter")
+
+    @property
+    def can_cook(self):
+        return self.has_role("Manager", "Chef")
+
 
 class AuditLog(models.Model):
     actor = models.ForeignKey(User, on_delete=models.PROTECT)
