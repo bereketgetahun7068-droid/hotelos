@@ -1,5 +1,5 @@
 from django.contrib import admin
 
-from .models import ContactMessage
+from .models import ContactMessage, Subscriber, TableRequest
 
-admin.site.register(ContactMessage)
+admin.site.register([ContactMessage, TableRequest, Subscriber])

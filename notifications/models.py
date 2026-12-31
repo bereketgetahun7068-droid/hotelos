@@ -34,3 +34,15 @@ class ContactMessage(models.Model):
     message = models.TextField(max_length=1000)
     answered = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+class TableRequest(models.Model):
+    name = models.CharField(max_length=80)
+    email = models.EmailField(blank=True)
+    phone = models.CharField(max_length=20)
+    date = models.DateField()
+    time = models.TimeField()
+    guests = models.PositiveSmallIntegerField()
+    requests = models.CharField(max_length=300, blank=True)
+
+
+class Subscriber(models.Model):
+    email = models.EmailField(unique=True)

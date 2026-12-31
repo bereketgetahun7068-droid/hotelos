@@ -15,17 +15,19 @@ from accounting.reports import reports
 from accounting.views import finance
 from notifications.views import inbox
 from reservations.group_views import group_booking
-
+from accounts.views import staff_home
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", site.home, name="home"),
     path("search/", site.search, name="search"),
-    path("register/", site.register, name="register"),
-    path("book/<int:pk>/", site.book, name="book"),
-    path("my-bookings/", site.my_bookings, name="my_bookings"),
-    path("my-bookings/<int:pk>/cancel/", site.request_cancel, name="request_cancel"),
-    path("login/", auth.LoginView.as_view(template_name="login.html"), name="login"),
+
+    path("login/", site.email_login, name="login"),
+    path("register/", site.email_login, name="register"),
+    path("staff/login/", auth.LoginView.as_view(
+        template_name="login.html", next_page="/my-work/"), name="staff_login"),
+
     path("logout/", auth.LogoutView.as_view(), name="logout"),
     path("dashboard/", dashboard),
     path("frontdesk/", desk.frontdesk, name="frontdesk"),
@@ -53,6 +55,28 @@ urlpatterns = [
     path("finance/", finance, name="finance"),
     path("reports/", reports, name="reports"),
     path("notifications/", inbox, name="notifications"),
-        path("frontdesk/group/", group_booking, name="group"),
-            path("contact/", site.contact, name="contact"),
+    path("frontdesk/group/", group_booking, name="group"),
+    path("contact/", site.contact, name="contact"),
+    path("staff/", staff_home, name="staff_home"),
+
+    path("preview/", TemplateView.as_view(template_name="soreti_home.html")),
+    path("preview/rooms/", TemplateView.as_view(template_name="soreti_rooms.html")),
+    path("preview/dining/", site.dining, name="dining"),
+    path("subscribe/", site.subscribe, name="subscribe"),
+    path("booked/<int:pk>/", site.booked, name="booked"),
+    path("password-reset/", auth.PasswordResetView.as_view(), name="password_reset"),
+    path("password-reset/done/", auth.PasswordResetDoneView.as_view(), name="password_reset_done"),
+    path("reset/<uidb64>/<token>/", auth.PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
+    path("reset/done/", auth.PasswordResetCompleteView.as_view(), name="password_reset_complete"),
+
+    path("preview/facilities/", TemplateView.as_view(template_name="soreti_facilities.html")),
+    path("preview/offers/", TemplateView.as_view(template_name="soreti_offers.html")),
+    path("preview/gallery/", TemplateView.as_view(template_name="soreti_gallery.html")),
+    path("preview/about/", TemplateView.as_view(template_name="soreti_about.html")),
+    path("preview/faq/", TemplateView.as_view(template_name="soreti_faq.html")),
+    path("preview/legal/", TemplateView.as_view(template_name="soreti_legal.html")),
+        path("search/", site.search, name="search"),
+    path("book/<int:pk>/", site.book, name="book"),
+    path("my-bookings/", site.my_bookings, name="my_bookings"),
+    path("my-bookings/<int:pk>/cancel/", site.request_cancel, name="request_cancel"),
 ]

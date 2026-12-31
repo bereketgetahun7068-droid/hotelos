@@ -112,3 +112,4 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SECURE_HSTS_SECONDS = 3600
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    HOTEL_EMAIL = os.getenv("HOTEL_EMAIL", "contactbekadex@gmail.com")

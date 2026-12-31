@@ -1,0 +1,9 @@
+{% extends "soreti_base.html" %}
+{% block content %}
+<section class="sec"><div class="formbox">
+  <h1>Booking confirmed</h1>
+  <p>Reference: <strong>{{ b.reference }}</strong><br>Guest: {{ b.guest }}<br>{{ b.room }}<br>
+  {{ b.check_in }} to {{ b.check_out }}<br>Total: {{ total }} ETB<br>Status: {{ b.get_status_display }}</p>
+  <a class="btn dark" href="{% url 'my_bookings' %}">My Bookings</a>
+</div></section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "public_base.html" %}
+{% load static %}
+{% block page %}
+<section class="hero">
+  <h1>Your Comfort, Our Priority</h1>
+  <p>Comfortable rooms, warm hospitality and coffee the way it should be.</p>
+</section>
+
+<form class="finder" method="get" action="{% url 'search' %}">
+  <label>Arrive <input type="date" name="check_in" required></label>
+  <label>Leave <input type="date" name="check_out" required></label>
+  <label>Guests <input type="number" name="guests" min="1" max="10" value="1" required></label>
+  <button>Check availability</button>
+</form>
+
+<section class="wrap" id="rooms">
+  <h2>Our rooms</h2>
+  <div class="rooms">
+    {% for t in types %}
+    <article>
+      <div class="photo">{% if t.photo %}<img alt="{{ t.name }} room" src="{% get_static_prefix %}images/rooms/{{ t.photo }}">{% endif %}</div>
+      <h3>{{ t.name }}</h3>
+      <p>Sleeps {{ t.capacity }}</p>
+      <p><strong>{{ t.price|floatformat:0 }} ETB</strong> per night, before tax</p>
+      <a href="{% url 'search' %}">See free dates</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="band" id="services">
+  <div class="wrap">
+    <h2>During your stay</h2>
+    <div class="rooms">
+      <div><h3>Restaurant</h3><p>Ethiopian and international dishes, also served to your room.</p></div>
+      <div><h3>Meetings and events</h3><p>A space for your team or your celebration.</p></div>
+      <div><h3>Laundry</h3><p>Hand in your clothes and get them back fresh.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Good to know</h2>
+  <ul>
+    <li>Check-in from 2:00 PM, check-out by 11:00 AM.</li>
+    <li>Bring a valid ID. You pay at the hotel.</li>
+    <li>Free cancellation until 2 days before arrival; after that one night is charged.</li>
+  </ul>
+</section>
+{% endblock %}

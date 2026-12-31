@@ -1,0 +1,69 @@
+{% extends "soreti_base.html" %}
+{% block content %}
+<section class="banner dine">
+  <h1>Dining</h1>
+  <p>Good food and drinks without leaving the hotel.</p>
+</section>
+
+<section class="sec split">
+  <div>
+    <h2>Our restaurant</h2>
+    <p>Enjoy a relaxed meal at Soreti International Hotel, in the restaurant or in your room.</p>
+    <dl>
+      <dt>Name</dt><dd>To be added</dd>
+      <dt>Cuisine</dt><dd>Ethiopian and international</dd>
+      <dt>Opening hours</dt><dd>To be added</dd>
+    </dl>
+    <a class="btn gold" href="#reserve">Reserve a table</a>
+  </div>
+  <div class="pic" style="background-image:url('/static/images/restaurant.jpg')"></div>
+</section>
+
+<section class="sec tint">
+  <h2>Food and drinks</h2>
+  <div class="grid">
+    <div><h3>Breakfast</h3><p>Times and choices to be added.</p></div>
+    <div><h3>Lunch</h3><p>Times and choices to be added.</p></div>
+    <div><h3>Dinner</h3><p>Times and choices to be added.</p></div>
+    <div><h3>Drinks</h3><p>Coffee, tea and soft drinks.</p></div>
+    <div><h3>Special menus</h3><p>Fasting and vegetarian dishes on request.</p></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Menu</h2>
+  <!-- Sample dishes: replace with the real menu and prices -->
+  <div class="grid">
+    <article>
+      <div class="pic" style="background-image:url('/static/images/food1.jpg')"></div>
+      <h3>Doro Wat</h3><p>Chicken stew served with injera.</p>
+      <p>Ingredients: chicken, egg, onion, berbere<br>Allergens: egg</p><p class="price">Price to be added</p>
+    </article>
+    <article>
+      <div class="pic" style="background-image:url('/static/images/food2.jpg')"></div>
+      <h3>Shiro Wat</h3><p>Chickpea or bean flour stew with injera.</p>
+      <p>Ingredients: shiro flour, onion, garlic<br>Suitable for fasting when made with oil</p><p class="price">Price to be added</p>
+    </article>
+    <article>
+      <div class="pic" style="background-image:url('/static/images/food3.jpg')"></div>
+      <h3>Tibs</h3><p>Sautéed meat with onion and pepper.</p>
+      <p>Ingredients: beef or lamb, onion, pepper<br>Allergens: ask our staff</p><p class="price">Price to be added</p>
+    </article>
+  </div>
+</section>
+
+<section class="sec tint" id="reserve">
+  <h2>Reserve a table</h2>
+  {% for m in messages %}<p><strong>{{ m }}</strong></p>{% endfor %}
+  <form method="post" class="fields formbox">{% csrf_token %}
+    <label>Name <input name="name" required></label>
+    <label>Email <input name="email" type="email"></label>
+    <label>Phone <input name="phone" type="tel" required></label>
+    <label>Date <input name="date" type="date" required></label>
+    <label>Time <input name="time" type="time" required></label>
+    <label>Guests <input name="guests" type="number" min="1" max="20" value="2" required></label>
+    <label class="wide">Special requests <textarea name="requests" rows="3"></textarea></label>
+    <button class="btn dark">Request table</button>
+  </form>
+</section>
+{% endblock %}

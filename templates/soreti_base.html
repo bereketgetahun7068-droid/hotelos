@@ -1,0 +1,47 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Soreti International Hotel, Bedele{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@400;600;700&family=Poppins:wght@400;600;700&family=Lora:wght@600&display=swap" rel="stylesheet">
+  <link href="{% static 'css/soreti.css' %}" rel="stylesheet">
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="/preview/">Soreti <span>International Hotel</span></a>
+  <button id="menuBtn" aria-controls="menu" aria-expanded="false">Menu</button>
+  <nav id="menu" aria-label="Main">
+    <a href="/preview/">Home</a><a href="/preview/rooms/">Rooms &amp; Suites</a>
+    <a href="/preview/dining/">Dining</a><a href="/preview/facilities/">Facilities &amp; Services</a>
+    <a href="/preview/offers/">Special Offers</a><a href="/preview/gallery/">Gallery</a>
+    <a href="/preview/about/">About Us</a><a href="{% url 'contact' %}">Contact Us</a>
+    {% if user.guest_profile %}<a href="{% url 'my_bookings' %}">My Bookings</a>
+    {% else %}<a href="{% url 'login' %}">Login</a>{% endif %}
+    <a class="btn gold" href="{% url 'search' %}">Book Now</a>
+  </nav>
+</header>
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+  <div class="cols">
+    <div><h3>Soreti International Hotel</h3><p>Your Comfort, Our Priority.</p></div>
+    <div><h3>Quick links</h3><a href="/preview/rooms/">Rooms</a><a href="/preview/dining/">Dining</a><a href="/preview/gallery/">Gallery</a><a href="/preview/about/">About Us</a></div>
+    <div><h3>Guest services</h3><a href="{% url 'search' %}">Book Now</a><a href="/preview/faq/">FAQ</a><a href="/preview/legal/#booking">Booking Policy</a><a href="/preview/legal/#cancellation">Cancellation Policy</a></div>
+    <div><h3>Contact</h3><p>Dabo Ber, Bedele, Oromia, Ethiopia</p><a href="tel:+251984839329">0984839329</a><a href="mailto:contactbekadex@gmail.com">contactbekadex@gmail.com</a></div>
+  </div>
+  <p class="legal">© {% now "Y" %} Soreti International Hotel.
+    <a href="/preview/legal/#privacy">Privacy</a> <a href="/preview/legal/#terms">Terms</a> <a href="/preview/legal/#cookies">Cookies</a></p>
+</footer>
+<details class="chat"><summary>Chat With Us</summary>
+  <p>Hello and welcome! What can we help with?</p>
+  <details><summary>Room prices and availability</summary><p><a href="{% url 'search' %}">Search rooms by date.</a></p></details>
+  <details><summary>Check-in and check-out</summary><p>From 2:00 PM, and by 11:00 AM.</p></details>
+  <details><summary>Change or cancel a booking</summary><p>Call 0984839329 or use My Bookings.</p></details>
+  <details><summary>Location</summary><p>Dabo Ber, 100 m from the roundabout.</p></details>
+  <p><a href="{% url 'contact' %}">Contact Reception</a></p>
+</details>
+<script src="{% static 'js/soreti.js' %}"></script>
+</body>
+</html>

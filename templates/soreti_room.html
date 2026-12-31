@@ -1,0 +1,23 @@
+<article class="room split" id="{{ id }}">
+  <div>
+    <div class="pic main" style="background-image:url('/static/images/{{ photo }}.jpg')"></div>
+    <div class="thumbs">
+      <button aria-label="Photo 1" style="background-image:url('/static/images/{{ photo }}.jpg')"></button>
+      <button aria-label="Photo 2" style="background-image:url('/static/images/{{ photo }}b.jpg')"></button>
+      <button aria-label="Photo 3" style="background-image:url('/static/images/{{ photo }}c.jpg')"></button>
+    </div>
+  </div>
+  <div>
+    <h2>{{ name }}</h2>
+    <p>{{ about }}</p>
+    <dl>
+      <dt>Maximum guests</dt><dd>{{ guests }}</dd>
+      <dt>Bed</dt><dd>{{ bed }}</dd>
+      <dt>Size</dt><dd>To be added</dd>
+      <dt>Bathroom</dt><dd>To be added</dd>
+      <dt>View</dt><dd>To be added</dd>
+      <dt>Price per night</dt><dd>To be added</dd>
+    </dl>
+    <a class="btn gold" href="{% url 'search' %}">Check availability</a>
+  </div>
+</article>

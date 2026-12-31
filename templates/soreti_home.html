@@ -1,0 +1,102 @@
+{% extends "soreti_base.html" %}
+{% load static %}
+{% block content %}
+
+<section class="hero">
+  <h1>Your Comfort, Our Priority.</h1>
+  <p>Welcome to Soreti International Hotel in Bedele, Oromia.</p>
+  <div><a class="btn gold" href="{% url 'search' %}">Book Your Stay</a>
+       <a class="btn line" href="/preview/rooms/">Explore Rooms</a></div>
+</section>
+
+<form class="finder" method="get" action="{% url 'search' %}">
+  <label>Check-in <input type="date" name="check_in" required></label>
+  <label>Check-out <input type="date" name="check_out" required></label>
+  <label>Adults <input type="number" name="guests" min="1" max="10" value="1"></label>
+  <label>Children <input type="number" name="children" min="0" max="10" value="0"></label>
+  <label>Rooms <input type="number" name="rooms" min="1" max="5" value="1"></label>
+  <button class="btn gold">Search availability</button>
+</form>
+
+<section class="sec split">
+  <div>
+    <h2>Welcome to our hotel</h2>
+    <p>Soreti International Hotel is in Dabo Ber, Bedele, 100 metres from the roundabout. Whether you are travelling for work, visiting family or passing through Oromia, we want your stay to be comfortable and easy.</p>
+    <a class="btn dark" href="#location">Discover our hotel</a>
+  </div>
+  <div class="pic" style="background-image:url('{% static 'images/welcome.jpg' %}')"></div>
+</section>
+
+<section class="sec" id="rooms">
+  <h2>Featured rooms and suites</h2>
+  <div class="grid">
+    <article>
+      <div class="pic" style="background-image:url('{% static 'images/room1.jpg' %}')"></div>
+      <h3>Single Room</h3><p>A quiet room for one guest.</p>
+      <p>1 guest · Single bed · Size: to be added<br>Amenities: to be added</p>
+      <p class="price">Price to be added</p><a class="btn dark" href="{% url 'search' %}">Book now</a>
+    </article>
+    <article>
+      <div class="pic" style="background-image:url('{% static 'images/room2.jpg' %}')"></div>
+      <h3>Double Room</h3><p>Space for two, for work or leisure.</p>
+      <p>2 guests · Double bed · Size: to be added<br>Amenities: to be added</p>
+      <p class="price">Price to be added</p><a class="btn dark" href="{% url 'search' %}">Book now</a>
+    </article>
+    <article>
+      <div class="pic" style="background-image:url('{% static 'images/room3.jpg' %}')"></div>
+      <h3>Suite</h3><p>Extra room to relax or host your family.</p>
+      <p>4 guests · Bed type: to be added · Size: to be added<br>Amenities: to be added</p>
+      <p class="price">Price to be added</p><a class="btn dark" href="{% url 'search' %}">Book now</a>
+    </article>
+  </div>
+</section>
+
+<section class="sec tint">
+  <h2>Why choose us</h2>
+  <div class="grid">
+    <div><h3>Easy to find</h3><p>100 metres from the roundabout in Dabo Ber.</p></div>
+    <div><h3>Book online</h3><p>Check free rooms and reserve in a few steps.</p></div>
+    <div><h3>Pay at the hotel</h3><p>No online payment is needed.</p></div>
+    <div><h3>Dining on site</h3><p>Meals in the restaurant or in your room.</p></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Hotel facilities</h2>
+  <!-- Keep only what the hotel really has -->
+  <ul class="chips">
+    <li>Restaurant</li><li>Conference room</li><li>Laundry</li><li>Room service</li>
+  </ul>
+</section>
+
+<section class="sec tint">
+  <h2>Special offers</h2>
+  <p>There are no offers at the moment. Please check again soon.</p>
+</section>
+
+<section class="sec">
+  <h2>What our guests say</h2>
+  <p>Guest reviews will appear here after real guests share them.</p>
+  <a class="btn dark" href="{% url 'contact' %}">Share your experience</a>
+</section>
+
+<section class="sec tint split" id="location">
+  <div>
+    <h2>Find us</h2>
+    <p>Dabo Ber, 100 m from the roundabout, Bedele, Oromia, Ethiopia</p>
+    <a class="btn dark" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Soreti+International+Hotel+Bedele">Get directions</a>
+  </div>
+  <iframe title="Map of Bedele" loading="lazy" src="https://www.google.com/maps?q=Bedele,Ethiopia&output=embed"></iframe>
+</section>
+
+<section class="sec news" id="news">
+  <h2>Stay in touch</h2>
+  <p>Get news and offers from the hotel.</p>
+  {% for m in messages %}<p><strong>{{ m }}</strong></p>{% endfor %}
+  <form method="post" action="/subscribe/">{% csrf_token %}
+    <input type="email" name="email" required placeholder="Your email" aria-label="Your email">
+    <button class="btn gold">Subscribe</button>
+  </form>
+  <small>We will use your email only for hotel news.</small>
+</section>
+{% endblock %}

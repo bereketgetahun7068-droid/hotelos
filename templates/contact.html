@@ -1,8 +1,9 @@
-{% extends "base.html" %}
+{% extends "soreti_base.html" %}
 {% block content %}
-<h2>Contact us</h2>
-{% for m in messages %}<div class="alert alert-success">{{ m }}</div>{% endfor %}
-<form method="post" style="max-width: 480px">
-  {% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Send</button>
-</form>
+<section class="sec split">
+  <div><h1>Contact Us</h1><p>Dabo Ber, 100 m from the roundabout, Bedele<br>0984839329<br>contactbekadex@gmail.com</p>
+    <iframe title="Map" src="https://www.google.com/maps?q=Bedele,Ethiopia&output=embed"></iframe></div>
+  <div class="formbox">{% for m in messages %}<p><strong>{{ m }}</strong></p>{% endfor %}
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn gold">Send</button></form></div>
+</section>
 {% endblock %}

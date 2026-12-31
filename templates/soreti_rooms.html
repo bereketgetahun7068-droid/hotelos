@@ -1,0 +1,38 @@
+{% extends "soreti_base.html" %}
+{% block content %}
+<section class="banner">
+  <h1>Rooms &amp; Suites</h1>
+  <p>Choose the space that suits your stay in Bedele.</p>
+</section>
+
+<nav class="jump" aria-label="Room types">
+  <a href="#single">Single</a><a href="#double">Double</a><a href="#suite">Suite</a><a href="#policies">Room policies</a>
+</nav>
+
+<section class="sec">
+  {% include "soreti_room.html" with id="single" name="Single Room" photo="room1" guests="1" bed="Single bed" about="A quiet room for one guest." %}
+  {% include "soreti_room.html" with id="double" name="Double Room" photo="room2" guests="2" bed="Double bed" about="Space for two, for work or leisure." %}
+  {% include "soreti_room.html" with id="suite" name="Suite" photo="room3" guests="4" bed="To be added" about="Extra room to relax or host your family." %}
+</section>
+
+<section class="sec tint">
+  <h2>Room amenities</h2>
+  <!-- Keep only what the rooms really have -->
+  <ul class="chips">
+    <li>Wi-Fi</li><li>Television</li><li>Private bathroom</li><li>Wardrobe</li><li>Desk</li>
+  </ul>
+</section>
+
+<section class="sec" id="policies">
+  <h2>Room policies</h2>
+  <dl>
+    <dt>Check-in</dt><dd>From 2:00 PM</dd>
+    <dt>Check-out</dt><dd>By 11:00 AM</dd>
+    <dt>Cancellation</dt><dd>Free until 2 days before arrival; after that one night is charged.</dd>
+    <dt>Children</dt><dd>To be confirmed</dd>
+    <dt>Extra bed</dt><dd>To be confirmed</dd>
+    <dt>Smoking</dt><dd>To be confirmed</dd>
+    <dt>Pets</dt><dd>To be confirmed</dd>
+  </dl>
+</section>
+{% endblock %}

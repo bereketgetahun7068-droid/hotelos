@@ -1,0 +1,20 @@
+{% extends "soreti_base.html" %}
+{% block content %}
+<section class="banner fac">
+  <h1>Facilities &amp; Services</h1>
+  <p>What you can use during your stay.</p>
+</section>
+
+<section class="sec">
+  {% include "soreti_facility.html" with id="meeting" name="Conference and meeting room" photo="meeting" about="A space for meetings, training and celebrations." details="Capacity, equipment and price to be added" action="Request a quote" %}
+  {% include "soreti_facility.html" with id="laundry" name="Laundry" photo="laundry" about="Hand in your clothes and get them back clean." details="Prices and delivery time to be added" action="Ask reception" %}
+  {% include "soreti_facility.html" with id="service" name="Room service" photo="roomservice" about="Meals and drinks brought to your room." details="Menu and charges to be added" action="Ask reception" %}
+  <!-- Swimming pool, gym or spa: copy a line above ONLY if the hotel has it -->
+</section>
+
+<section class="sec tint">
+  <h2>Additional services</h2>
+  <!-- Keep only the real ones -->
+  <ul class="chips"><li>Parking</li><li>Luggage storage</li><li>Free Wi-Fi</li><li>Airport transfer</li></ul>
+</section>
+{% endblock %}

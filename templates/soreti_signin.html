@@ -1,0 +1,12 @@
+{% extends "soreti_base.html" %}
+{% block content %}
+<section class="sec"><div class="formbox" style="max-width:420px; margin:auto">
+  <h1>Sign in</h1>
+  {% for m in messages %}<p><strong>{{ m }}</strong></p>{% endfor %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    <p><label>Email</label><input type="email" name="email" required></p>
+    <p><label>Your name (first visit, optional)</label><input name="full_name"></p>
+    <button class="btn gold">Continue</button>
+  </form>
+</div></section>
+{% endblock %}
