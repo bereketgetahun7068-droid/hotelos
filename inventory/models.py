@@ -113,6 +113,7 @@ class PurchaseRequest(models.Model):
     item = models.ForeignKey(Item, on_delete=models.PROTECT)
     quantity = models.DecimalField(validators=POSITIVE, **QTY)
     reason = models.CharField(max_length=100)
+    code = models.CharField(max_length=12, blank=True)
     status = models.CharField(max_length=10, default="pending")
     requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)

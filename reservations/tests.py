@@ -1,3 +1,4 @@
+
 from datetime import timedelta
 from decimal import Decimal
 
@@ -67,7 +68,7 @@ class HotelTests(TestCase):
                  "/guests/", f"/guests/{self.guest.pk}/", "/housekeeping/", "/pos/",
                  "/pos/kitchen/", "/stock/", "/stock/purchasing/", "/my-work/",
                  "/maintenance/", "/services/", "/finance/", "/reports/",
-                 "/notifications/", "/admin/"]
+                 "/notifications/", "/contact/", "/admin/"]
         for url in pages:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)

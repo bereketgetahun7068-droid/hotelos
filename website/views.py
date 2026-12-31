@@ -9,10 +9,11 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import record
 from billing.models import with_tax
+from notifications.signals import notify
 from reservations.guest_views import FeedbackForm
 from reservations.models import Guest, Reservation
 from rooms.models import Hotel, Room, RoomBlock, RoomType
-from .forms import ProfileForm, RegisterForm, SearchForm
+from .forms import ContactForm, ProfileForm, RegisterForm, SearchForm
 
 
 def home(request):
@@ -123,3 +124,13 @@ def request_cancel(request, pk):
     booking.save(update_fields=["cancel_requested", "cancel_requested_on"])
     record(request, "asked to cancel", booking)
     return redirect("my_bookings")
+
+
+def contact(request):
+    form = ContactForm(request.POST or None)
+    if form.is_valid():
+        item = form.save()
+        notify("Receptionist", f"Contact message from {item.name}")
+        messages.success(request, "Thank you. We will reply soon.")
+        return redirect("contact")
+    return render(request, "contact.html", {"form": form})

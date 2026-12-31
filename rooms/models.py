@@ -35,6 +35,8 @@ class RoomType(models.Model):
     name = models.CharField(max_length=50)
     capacity = models.PositiveIntegerField(default=2)
     price = models.DecimalField(max_digits=10, decimal_places=2)  # ETB per night
+    photo = models.CharField(max_length=100, blank=True,
+                             help_text="File name in static/images/rooms")
 
     def __str__(self):
         return self.name

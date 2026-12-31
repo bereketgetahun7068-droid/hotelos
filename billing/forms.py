@@ -1,3 +1,4 @@
+
 from django import forms
 
 from .models import Charge, Payment, Refund
@@ -6,7 +7,7 @@ from .models import Charge, Payment, Refund
 class ChargeForm(forms.ModelForm):
     class Meta:
         model = Charge
-        fields = ["description", "amount"]
+        fields = ["description", "amount", "payer"]
 
 
 class PaymentForm(forms.ModelForm):

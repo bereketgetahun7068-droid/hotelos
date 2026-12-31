@@ -1,15 +1,18 @@
+
+import uuid
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from accounts.models import record
 from accounts.permissions import role_required
-from .forms import InvoiceForm, MoveForm, QuoteForm, ReceiveForm, RequestForm
+from .forms import InvoiceForm, MoveForm, QuoteForm, ReceiveForm, RequestLines
 from .models import (Item, Movement, PurchaseOrder, PurchaseRequest, Quotation,
                      SupplierInvoice, move, receive)
 
@@ -17,6 +20,20 @@ from .models import (Item, Movement, PurchaseOrder, PurchaseRequest, Quotation,
 def need(user, *roles):
     if not user.has_role(*roles):
         raise PermissionDenied
+
+
+def expiring_batches(items):
+    """Estimate, assuming the earliest expiry is used first."""
+    limit, found = timezone.localdate() + timedelta(days=30), []
+    for item in items:
+        left = item.stock
+        for m in item.movement_set.filter(kind="receive").order_by(
+                F("expiry").desc(nulls_first=True), "-created_at"):
+            m.left = max(min(left, m.quantity), 0)
+            left -= m.left
+            if m.left and m.expiry and m.expiry <= limit:
+                found.append(m)
+    return sorted(found, key=lambda m: m.expiry)
 
 
 @role_required("Manager", "Storekeeper")
@@ -53,9 +70,7 @@ def stock(request):
         i.value = (i.stock * i.average_cost).quantize(Decimal("0.01"))
     return render(request, "stock.html", {
         "items": items, "form": form, "total": sum(i.value for i in items),
-        "expiring": Movement.objects.filter(
-            kind="receive", expiry__lte=timezone.localdate() + timedelta(days=30)
-        ).select_related("item").order_by("expiry")})
+        "expiring": expiring_batches(items)})
 
 
 @role_required("Manager", "Storekeeper", "Procurement", "Chef")
@@ -67,7 +82,7 @@ def purchasing(request):
             messages.error(request, error)
         return redirect("purchasing")
     return render(request, "purchasing.html", {
-        "new": RequestForm(), "quote": QuoteForm(), "receive": ReceiveForm(),
+        "new": RequestLines(), "quote": QuoteForm(), "receive": ReceiveForm(),
         "invoice": InvoiceForm(),
         "requests": PurchaseRequest.objects.filter(status__in=["pending", "approved"])
         .select_related("item"),
@@ -80,13 +95,18 @@ def handle(request, action):
     pk = data.get("pk") or 0
 
     if action == "request":
-        form = RequestForm(data)
-        if not form.is_valid():
-            return "Check the request."
-        item = form.save(commit=False)
-        item.requested_by = user
-        item.save()
-        record(request, "purchase request", item.item)
+        lines = RequestLines(data)
+        reason = data.get("reason", "").strip()[:100]
+        if not lines.is_valid() or not reason:
+            return "Check the items and give a reason."
+        chosen = [f.cleaned_data for f in lines if f.cleaned_data]
+        if not chosen:
+            return "Add at least one item."
+        code = "PR-" + uuid.uuid4().hex[:6].upper()
+        for row in chosen:
+            PurchaseRequest.objects.create(
+                reason=reason, code=code, requested_by=user, **row)
+        record(request, "purchase request", code)
 
     elif action in ["approve", "reject", "quote"]:
         req = get_object_or_404(PurchaseRequest.objects.select_for_update(), pk=pk)

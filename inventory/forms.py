@@ -38,3 +38,10 @@ class InvoiceForm(forms.ModelForm):
     class Meta:
         model = SupplierInvoice
         fields = ["number", "amount"]
+
+class RequestLineForm(forms.Form):
+    item = forms.ModelChoiceField(Item.objects.all())
+    quantity = forms.DecimalField(min_value=0.001, max_digits=12, decimal_places=3)
+
+
+RequestLines = forms.formset_factory(RequestLineForm, extra=5)

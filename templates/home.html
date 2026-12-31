@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block content %}
 <div class="hero p-5 text-center rounded-3 mb-4">
   <h1>{{ hotel.name|default:"HotelOS" }}</h1>
@@ -8,6 +9,7 @@
 <div class="row g-3">
   {% for t in types %}
   <div class="col-md-4"><div class="card card-body">
+    {% if t.photo %}<img class="img-fluid rounded mb-2" alt="{{ t.name }}" src="{% get_static_prefix %}images/rooms/{{ t.photo }}">{% endif %}
     <h5>{{ t.name }}</h5><p>Up to {{ t.capacity }} guests<br>{{ t.price }} ETB per night, before tax</p>
   </div></div>
   {% endfor %}

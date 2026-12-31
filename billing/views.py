@@ -1,3 +1,4 @@
+
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -5,7 +6,7 @@ from accounts.models import record
 from accounts.permissions import role_required
 from reservations.models import Reservation
 from .forms import ChargeForm, PaymentForm, RefundForm
-from .models import Invoice, room_charge, totals, with_tax
+from .models import Invoice, by_payer, room_charge, totals, with_tax
 
 staff = role_required("Manager", "Receptionist")
 
@@ -51,7 +52,7 @@ def bill(request, pk):
         return redirect("bill", pk=pk)
 
     return render(request, "bill.html", {
-        "booking": booking, "t": t, "forms": bound,
+        "booking": booking, "t": t, "payers": by_payer(booking), "forms": bound,
         "invoice": Invoice.objects.filter(reservation=booking).first()})
 
 

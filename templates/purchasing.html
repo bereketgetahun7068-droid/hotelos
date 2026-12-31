@@ -1,14 +1,18 @@
+
 {% extends "base.html" %}
 {% block content %}
 <h2>Purchasing</h2>
 {% for m in messages %}<div class="alert alert-danger">{{ m }}</div>{% endfor %}
-<form method="post" class="card card-body mb-3">{% csrf_token %}<h5>New request</h5>{{ new.as_p }}
+<form method="post" class="card card-body mb-3">{% csrf_token %}<h5>New request</h5>
+  {{ new.management_form }}
+  {% for line in new %}<div class="d-flex flex-wrap gap-2 mb-1">{{ line.item }} {{ line.quantity }}</div>{% endfor %}
+  <input name="reason" class="form-control mb-2" placeholder="Reason" required>
   <button name="action" value="request" class="btn btn-primary">Send request</button></form>
 
 <h4>Requests</h4>
 {% for r in requests %}
 <div class="card card-body mb-2">
-  <strong>{{ r.quantity }} {{ r.item }}: {{ r.status }}</strong> {{ r.reason }}
+  <strong>{{ r.quantity }} {{ r.item }}: {{ r.status }}</strong> {{ r.reason }} {{ r.code }}
   {% if r.status == "pending" %}
     <form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ r.pk }}">
       <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>

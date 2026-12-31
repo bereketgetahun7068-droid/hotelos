@@ -1,3 +1,4 @@
+
 from decimal import Decimal
 
 from django.conf import settings
@@ -27,6 +28,7 @@ class Charge(models.Model):
     reservation = models.ForeignKey(Reservation, on_delete=models.PROTECT, related_name="charges")
     description = models.CharField(max_length=100)
     amount = models.DecimalField(max_digits=10, decimal_places=2, validators=POSITIVE)
+    payer = models.CharField(max_length=100, blank=True, help_text="Empty means the guest.")
     created_at = models.DateTimeField(auto_now_add=True)
 
 
@@ -124,3 +126,17 @@ class Invoice(models.Model):
         return cls.objects.create(
             reservation=reservation, number=f"INV-{year}-{counter.last:04d}",
             subtotal=t["subtotal"], service=t["service"], vat=t["vat"], total=t["total"])
+
+
+def by_payer(reservation):
+    rows = {}
+
+    def row(name):
+        return rows.setdefault(name.strip() or "Guest", [Decimal("0"), Decimal("0")])
+
+    for c in reservation.charges.all():
+        row(c.payer)[0] += c.amount
+    for p in reservation.payments.all():
+        row(p.payer)[1] += p.refundable
+    return [{"name": name, "due": with_tax(sub)["total"], "paid": paid,
+             "owing": with_tax(sub)["total"] - paid} for name, (sub, paid) in rows.items()]

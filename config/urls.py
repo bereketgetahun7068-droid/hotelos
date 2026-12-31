@@ -54,4 +54,5 @@ urlpatterns = [
     path("reports/", reports, name="reports"),
     path("notifications/", inbox, name="notifications"),
         path("frontdesk/group/", group_booking, name="group"),
+            path("contact/", site.contact, name="contact"),
 ]

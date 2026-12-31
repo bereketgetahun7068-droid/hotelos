@@ -26,3 +26,11 @@ class EmailLog(models.Model):
         except Exception as problem:
             self.error = str(problem)[:200]
         self.save()
+
+
+class ContactMessage(models.Model):
+    name = models.CharField(max_length=80)
+    contact = models.CharField("phone or email", max_length=100)
+    message = models.TextField(max_length=1000)
+    answered = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)

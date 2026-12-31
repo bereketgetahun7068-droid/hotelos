@@ -39,3 +39,11 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = Guest
         fields = ["phone", "email", "contact_preference", "marketing_consent"]
+
+from notifications.models import ContactMessage
+
+
+class ContactForm(forms.ModelForm):
+    class Meta:
+        model = ContactMessage
+        fields = ["name", "contact", "message"]

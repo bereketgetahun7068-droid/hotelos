@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block content %}
 <h2>Stock</h2>
@@ -12,7 +13,7 @@
   <tr><th colspan="2">Total value</th><th>{{ total }}</th></tr>
 </table>
 {% if expiring %}<h5>Batches expiring within 30 days</h5>
-<ul>{% for m in expiring %}<li>{{ m.item }} {{ m.batch }}: {{ m.expiry }}</li>{% endfor %}</ul>{% endif %}
+<ul>{% for m in expiring %}<li>{{ m.item }} {{ m.batch }}: {{ m.expiry }}, about {{ m.left }} left</li>{% endfor %}</ul>{% endif %}
 <h4>Issue, transfer or count</h4>
 <form method="post" style="max-width: 420px">{% csrf_token %}{{ form.as_p }}
   <button class="btn btn-primary">Save</button></form>

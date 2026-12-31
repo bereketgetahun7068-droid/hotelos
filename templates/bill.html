@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block content %}
 <h2>Bill: {{ booking.reference }}, {{ booking }}</h2>
@@ -13,6 +14,10 @@
 </table>
 {% if booking.status == "confirmed" %}
 <p>Free cancellation until {{ booking.free_cancel_until }}. Later cancellation or no-show: one night is charged. Deposit held: {{ t.paid }} ETB.</p>
+{% endif %}
+{% if payers|length > 1 %}
+<h5>By payer</h5>
+<ul>{% for p in payers %}<li>{{ p.name }}: due {{ p.due }}, paid {{ p.paid }}, owing {{ p.owing }}</li>{% endfor %}</ul>
 {% endif %}
 {% if invoice %}<a class="btn btn-primary mb-3" href="{% url 'invoice' invoice.pk %}">Invoice {{ invoice.number }}</a>{% endif %}
 {% for kind, form in forms.items %}
