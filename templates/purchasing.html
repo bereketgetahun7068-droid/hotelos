@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Purchasing</h2>
+{% for m in messages %}<div class="alert alert-danger">{{ m }}</div>{% endfor %}
+<form method="post" class="card card-body mb-3">{% csrf_token %}<h5>New request</h5>{{ new.as_p }}
+  <button name="action" value="request" class="btn btn-primary">Send request</button></form>
+
+<h4>Requests</h4>
+{% for r in requests %}
+<div class="card card-body mb-2">
+  <strong>{{ r.quantity }} {{ r.item }}: {{ r.status }}</strong> {{ r.reason }}
+  {% if r.status == "pending" %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ r.pk }}">
+      <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+      <button name="action" value="reject" class="btn btn-sm btn-danger">Reject</button></form>
+  {% else %}
+    {% for q in r.quotes.all %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ q.pk }}">
+      {{ q.supplier }}: {{ q.unit_price }} ETB, {{ q.delivery_days }} days
+      <button name="action" value="order" class="btn btn-sm btn-primary">Order this</button></form>
+    {% endfor %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ r.pk }}">{{ quote.as_p }}
+      <button name="action" value="quote" class="btn btn-sm btn-secondary">Add quotation</button></form>
+  {% endif %}
+</div>
+{% empty %}<p>None.</p>{% endfor %}
+
+<h4>Purchase orders</h4>
+{% for o in orders %}
+<div class="card card-body mb-2">
+  <strong>PO {{ o.pk }}: {{ o.request.item }} from {{ o.supplier }}</strong>
+  Received {{ o.received }} of {{ o.request.quantity }}, due {{ o.expected }}
+  {% if o.remaining > 0 %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ o.pk }}">{{ receive.as_p }}
+    <button name="action" value="receive" class="btn btn-sm btn-success">Receive goods</button></form>
+  {% endif %}
+  {% if o.invoice %}
+    <p>Invoice {{ o.invoice.number }}: {{ o.invoice.amount }}, owed {{ o.invoice.outstanding }}.
+      Goods received are worth {{ o.received_value }} (before tax).</p>
+    {% if o.invoice.outstanding > 0 %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ o.invoice.pk }}">
+      <input name="amount" class="form-control w-auto d-inline" placeholder="Amount paid">
+      <button name="action" value="pay" class="btn btn-sm btn-warning">Record payment</button></form>
+    {% endif %}
+  {% elif o.received %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ o.pk }}">{{ invoice.as_p }}
+      <button name="action" value="invoice" class="btn btn-sm btn-secondary">Save invoice</button></form>
+  {% endif %}
+</div>
+{% empty %}<p>None.</p>{% endfor %}
+{% endblock %}

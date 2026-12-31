@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Stock</h2>
+{% for m in messages %}<div class="alert alert-info">{{ m }}</div>{% endfor %}
+<table class="table">
+  <tr><th>Item</th><th>Quantity</th><th>Value (ETB)</th></tr>
+  {% for i in items %}
+  <tr {% if i.stock <= i.reorder_level %}class="table-danger"{% endif %}>
+    <td>{{ i }}{% if i.stock <= i.reorder_level %} (low){% endif %}</td>
+    <td>{{ i.stock }}</td><td>{{ i.value }}</td></tr>
+  {% endfor %}
+  <tr><th colspan="2">Total value</th><th>{{ total }}</th></tr>
+</table>
+{% if expiring %}<h5>Batches expiring within 30 days</h5>
+<ul>{% for m in expiring %}<li>{{ m.item }} {{ m.batch }}: {{ m.expiry }}</li>{% endfor %}</ul>{% endif %}
+<h4>Issue, transfer or count</h4>
+<form method="post" style="max-width: 420px">{% csrf_token %}{{ form.as_p }}
+  <button class="btn btn-primary">Save</button></form>
+{% endblock %}

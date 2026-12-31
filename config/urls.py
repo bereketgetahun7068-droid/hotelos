@@ -38,4 +38,5 @@ urlpatterns = [
     path("bill/<int:pk>/", bill, name="bill"),
     path("invoice/<int:pk>/", invoice, name="invoice"),
     path("pos/", include("restaurant.urls")),
+    path("stock/", include("inventory.urls")),
 ]
