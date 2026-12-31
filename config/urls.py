@@ -10,6 +10,8 @@ from housekeeping import views as hk
 from website import views as site
 from employees.views import my_work
 from maintenance.views import board as maintenance_board
+from services.views import board as services_board
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -43,4 +45,5 @@ urlpatterns = [
     path("stock/", include("inventory.urls")),
     path("my-work/", my_work, name="my_work"),
     path("maintenance/", maintenance_board, name="maintenance"),
+path("services/", services_board, name="services"),
 ]

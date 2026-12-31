@@ -18,7 +18,7 @@ class WalkInForm(forms.Form):
 class StayForm(forms.ModelForm):
     class Meta:
         model = Reservation
-        fields = ["id_verified", "key_card", "late_checkout", "rate_plan"]
+        fields = ["id_verified", "key_card", "late_checkout", "rate_plan", "promo"]
         widgets = {"late_checkout": forms.TimeInput(attrs={"type": "time"})}
 
 

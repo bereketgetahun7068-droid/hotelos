@@ -72,9 +72,9 @@ def with_tax(subtotal):
 
 def room_charge(reservation):
     nights = (reservation.check_out - reservation.check_in).days
-    rate = reservation.room.room_type.price
-    if reservation.rate_plan:
-        rate = rate * (100 - reservation.rate_plan.discount_percent) / 100
+    offers = [reservation.rate_plan, reservation.promo, reservation.guest.corporate]
+    discount = max([Decimal(o.discount_percent) for o in offers if o], default=0)
+    rate = reservation.room.room_type.price * (100 - discount) / 100
     return (nights * rate).quantize(CENT)
 
 

@@ -37,6 +37,10 @@ class User(AbstractUser):
         return self.has_role("Manager", "Storekeeper", "Procurement", "Chef")
 
     @property
+    def can_services(self):
+        return self.has_role("Manager", "Receptionist", "Laundry")
+
+    @property
     def can_work(self):
         return self.is_superuser or self.groups.exists()
 

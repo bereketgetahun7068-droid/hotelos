@@ -12,7 +12,7 @@ from accounts.permissions import role_required
 from billing.models import Charge, Invoice, balance, room_charge
 from rooms.models import Room
 from .forms import StayForm, TransferForm, WalkInForm
-from .models import Guest, Reservation
+from .models import Guest, LoyaltyTransaction, Reservation
 from housekeeping.models import Task
 
 staff = role_required("Manager", "Receptionist")
@@ -144,7 +144,11 @@ def check_out(request, pk):
         booking.status = "checked_out"
         booking.checked_out_at = timezone.now()
         booking.save()
-        Invoice.issue(booking)
+        bill_record = Invoice.issue(booking)
+        points = int(bill_record.subtotal // 100)
+        if points > 0:
+            LoyaltyTransaction.objects.create(
+                guest=booking.guest, points=points, reason=booking.reference)
         room = Room.objects.select_for_update().get(pk=booking.room_id)
         room.status = "available"
         room.cleaning = "dirty"

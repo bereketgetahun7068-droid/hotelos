@@ -18,6 +18,8 @@ class Guest(models.Model):
     preferences = models.TextField(blank=True)
     contact_preference = models.CharField(max_length=10, choices=CONTACT, default="phone")
     marketing_consent = models.BooleanField(default=False)
+    corporate = models.ForeignKey("services.Corporate", null=True, blank=True,
+                                  on_delete=models.SET_NULL)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True,
                                 on_delete=models.SET_NULL, related_name="guest_profile")
 
@@ -75,6 +77,8 @@ class Reservation(models.Model):
     late_checkout = models.TimeField(null=True, blank=True)
     rate_plan = models.ForeignKey("billing.RatePlan", null=True, blank=True,
                                   on_delete=models.PROTECT)
+    promo = models.ForeignKey("services.Promotion", null=True, blank=True,
+                              on_delete=models.PROTECT)
     checked_in_at = models.DateTimeField(null=True, blank=True, editable=False)
     checked_out_at = models.DateTimeField(null=True, blank=True, editable=False)
 
@@ -88,6 +92,8 @@ class Reservation(models.Model):
             return
         if self.check_out <= self.check_in:
             raise ValidationError("Check-out must be after check-in.")
+        if self.promo and self.status == "confirmed":
+            self.promo.check_booking(self)
         if self.status not in self.ACTIVE:
             return
         if self.status == "confirmed" and self.room.status == "maintenance":

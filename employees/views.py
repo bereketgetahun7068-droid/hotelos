@@ -18,7 +18,7 @@ class LeaveForm(forms.ModelForm):
 
 
 @role_required("Manager", "HR", "Receptionist", "Housekeeper", "Waiter", "Chef",
-               "Storekeeper", "Procurement", "Maintenance")
+               "Storekeeper", "Procurement", "Maintenance", "Laundry")
 def my_work(request):
     me = Employee.objects.filter(user=request.user).first()
     approver = request.user.has_role("Manager", "HR")
