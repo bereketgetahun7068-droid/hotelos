@@ -13,3 +13,4 @@ document.querySelectorAll(".filters button").forEach((b) => b.addEventListener("
     img.hidden = b.dataset.cat !== "all" && img.dataset.cat !== b.dataset.cat;
   });
 }));
+<script src="{% static 'js/soreti_lang.js' %}"></script>

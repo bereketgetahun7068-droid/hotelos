@@ -10,6 +10,11 @@
 <body>
 <header class="bar">
   <a class="logo" href="/preview/">Soreti <span>International Hotel</span></a>
+    <select id="lang" aria-label="Language">
+    <option value="en">English</option>
+    <option value="om">Afaan Oromoo</option>
+    <option value="am">አማርኛ</option>
+  </select>
   <button id="menuBtn" aria-controls="menu" aria-expanded="false">Menu</button>
   <nav id="menu" aria-label="Main">
     <a href="/preview/">Home</a><a href="/preview/rooms/">Rooms &amp; Suites</a>
@@ -43,5 +48,6 @@
   <p><a href="{% url 'contact' %}">Contact Reception</a></p>
 </details>
 <script src="{% static 'js/soreti.js' %}"></script>
+<script src="{% static 'js/soreti_lang.js' %}"></script>
 </body>
 </html>

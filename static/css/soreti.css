@@ -106,3 +106,4 @@ main form p input[type=checkbox] { width:auto; align-self:flex-start; }
 .formbox { background:#fff; padding:28px; border-top:4px solid var(--gold); box-shadow:0 10px 28px #0001; }
 .helptext { font-size:.8rem; color:#666; }
 .errorlist { color:#a11; margin:0; }
+#lang { padding:6px 10px; background:var(--green); color:#fff; border:1px solid var(--gold); border-radius:4px; font:inherit; font-size:.9rem; }
