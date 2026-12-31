@@ -5,14 +5,16 @@
   <p>Choose the space that suits your stay in Bedele.</p>
 </section>
 
-<nav class="jump" aria-label="Room types">
-  <a href="#single">Single</a><a href="#double">Double</a><a href="#suite">Suite</a><a href="#policies">Room policies</a>
-</nav>
-
 <section class="sec">
-  {% include "soreti_room.html" with id="single" name="Single Room" photo="room1" guests="1" bed="Single bed" about="A quiet room for one guest." %}
-  {% include "soreti_room.html" with id="double" name="Double Room" photo="room2" guests="2" bed="Double bed" about="Space for two, for work or leisure." %}
-  {% include "soreti_room.html" with id="suite" name="Suite" photo="room3" guests="4" bed="To be added" about="Extra room to relax or host your family." %}
+  {% for t in room_types %}
+  <article class="room split">
+    <div class="pic" style="background-image:url('{{ t.src }}')"></div>
+    <div><h2>{{ t.name }}</h2><p>{{ t.description }}</p>
+    <p>Up to {{ t.capacity }} guests. {{ t.bed_type }}</p>
+    <p class="price">{{ t.price|floatformat:0 }} ETB per night, before tax</p>
+    <a class="btn gold" href="{% url 'search' %}">Check availability</a></div>
+  </article>
+  {% empty %}<p>Rooms coming soon.</p>{% endfor %}
 </section>
 
 <section class="sec tint">

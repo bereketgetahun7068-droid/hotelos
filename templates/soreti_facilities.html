@@ -6,9 +6,11 @@
 </section>
 
 <section class="sec">
-  {% include "soreti_facility.html" with id="meeting" name="Conference and meeting room" photo="meeting" about="A space for meetings, training and celebrations." details="Capacity, equipment and price to be added" action="Request a quote" %}
-  {% include "soreti_facility.html" with id="laundry" name="Laundry" photo="laundry" about="Hand in your clothes and get them back clean." details="Prices and delivery time to be added" action="Ask reception" %}
-  {% include "soreti_facility.html" with id="service" name="Room service" photo="roomservice" about="Meals and drinks brought to your room." details="Menu and charges to be added" action="Ask reception" %}
+  {% for i in facilities %}
+  <article class="room split"><div class="pic" style="background-image:url('{{ i.src }}')"></div>
+    <div><h2>{{ i.title }}</h2><p>{{ i.text|linebreaksbr }}</p><p>{{ i.label }}</p>
+    <a class="btn dark" href="{% url 'contact' %}">Ask reception</a></div></article>
+  {% empty %}<p>Details coming soon.</p>{% endfor %}
   <!-- Swimming pool, gym or spa: copy a line above ONLY if the hotel has it -->
 </section>
 

@@ -3,8 +3,8 @@
 {% block content %}
 
 <section class="hero">
-  <h1>Your Comfort, Our Priority.</h1>
-  <p>Welcome to Soreti International Hotel in Bedele, Oromia.</p>
+  <h1>{{ hero.title|default:"Your Comfort, Our Priority." }}</h1>
+  <p>{{ hero.text|default:"Welcome to Soreti International Hotel in Bedele, Oromia." }}</p>
   <div><a class="btn gold" href="{% url 'search' %}">Book Your Stay</a>
        <a class="btn line" href="/preview/rooms/">Explore Rooms</a></div>
 </section>
@@ -29,26 +29,12 @@
 
 <section class="sec" id="rooms">
   <h2>Featured rooms and suites</h2>
-  <div class="grid">
-    <article>
-      <div class="pic" style="background-image:url('{% static 'images/room1.jpg' %}')"></div>
-      <h3>Single Room</h3><p>A quiet room for one guest.</p>
-      <p>1 guest · Single bed · Size: to be added<br>Amenities: to be added</p>
-      <p class="price">Price to be added</p><a class="btn dark" href="{% url 'search' %}">Book now</a>
-    </article>
-    <article>
-      <div class="pic" style="background-image:url('{% static 'images/room2.jpg' %}')"></div>
-      <h3>Double Room</h3><p>Space for two, for work or leisure.</p>
-      <p>2 guests · Double bed · Size: to be added<br>Amenities: to be added</p>
-      <p class="price">Price to be added</p><a class="btn dark" href="{% url 'search' %}">Book now</a>
-    </article>
-    <article>
-      <div class="pic" style="background-image:url('{% static 'images/room3.jpg' %}')"></div>
-      <h3>Suite</h3><p>Extra room to relax or host your family.</p>
-      <p>4 guests · Bed type: to be added · Size: to be added<br>Amenities: to be added</p>
-      <p class="price">Price to be added</p><a class="btn dark" href="{% url 'search' %}">Book now</a>
-    </article>
-  </div>
+  <div class="grid">{% for t in room_types %}
+    <article><div class="pic" style="background-image:url('{{ t.src }}')"></div>
+    <h3>{{ t.name }}</h3><p>{{ t.description }}</p><p>{{ t.capacity }} guests {{ t.bed_type }}</p>
+    <p class="price">{{ t.price|floatformat:0 }} ETB per night, before tax</p>
+    <a class="btn dark" href="{% url 'search' %}">Book now</a></article>
+  {% empty %}<p>Rooms coming soon.</p>{% endfor %}</div>
 </section>
 
 <section class="sec tint">

@@ -3,13 +3,8 @@
 <section class="sec">
   <h1>Gallery</h1>
   <div class="filters"><button data-cat="all">All</button><button data-cat="hotel">Hotel</button><button data-cat="rooms">Rooms</button><button data-cat="food">Restaurant</button></div>
-  <div class="grid">
-    <img class="shot" data-cat="hotel" src="/static/images/hero.jpg" alt="Hotel exterior">
-    <img class="shot" data-cat="hotel" src="/static/images/welcome.jpg" alt="Reception">
-    <img class="shot" data-cat="rooms" src="/static/images/room1.jpg" alt="Single room">
-    <img class="shot" data-cat="rooms" src="/static/images/room2.jpg" alt="Double room">
-    <img class="shot" data-cat="food" src="/static/images/restaurant.jpg" alt="Restaurant">
-    <img class="shot" data-cat="food" src="/static/images/food1.jpg" alt="Doro Wat">
-  </div>
+  <div class="grid">{% for i in gallery %}
+    <img class="shot" data-cat="{{ i.label|lower }}" src="{{ i.src }}" alt="{{ i.title }}">
+  {% empty %}<p>Photos coming soon.</p>{% endfor %}</div>
 </section>
 {% endblock %}

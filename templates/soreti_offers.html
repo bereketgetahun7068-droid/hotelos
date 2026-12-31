@@ -7,24 +7,11 @@
 
 <section class="sec">
   <!-- SAMPLES: publish only offers the hotel really gives -->
-  <div class="grid">
-    {% for name in "Weekend Getaway,Family Vacation,Long-Stay Discount"|make_list %}{% endfor %}
-    <article>
-      <div class="pic" style="background-image:url('/static/images/offer1.jpg')"></div>
-      <h3>Weekend Getaway</h3><p>Discount: to be added<br>Includes: to be added<br>Valid: to be added</p>
-      <a class="btn gold" href="{% url 'search' %}">Book offer</a>
-    </article>
-    <article>
-      <div class="pic" style="background-image:url('/static/images/offer2.jpg')"></div>
-      <h3>Family Vacation</h3><p>Discount: to be added<br>Includes: to be added<br>Valid: to be added</p>
-      <a class="btn gold" href="{% url 'search' %}">Book offer</a>
-    </article>
-    <article>
-      <div class="pic" style="background-image:url('/static/images/offer3.jpg')"></div>
-      <h3>Long-Stay Discount</h3><p>Discount: to be added<br>Includes: to be added<br>Valid: to be added</p>
-      <a class="btn gold" href="{% url 'search' %}">Book offer</a>
-    </article>
-  </div>
+  <div class="grid">{% for i in offers %}
+    <article><div class="pic" style="background-image:url('{{ i.src }}')"></div>
+    <h3>{{ i.title }}</h3><p>{{ i.text|linebreaksbr }}</p><p>{{ i.label }}</p>
+    <a class="btn gold" href="{% url 'search' %}">Book offer</a></article>
+  {% empty %}<p>No offers at the moment.</p>{% endfor %}</div>
   <p><strong>Terms:</strong> offers depend on room availability and cannot be combined.</p>
 </section>
 {% endblock %}

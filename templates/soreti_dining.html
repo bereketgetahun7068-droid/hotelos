@@ -33,23 +33,10 @@
 <section class="sec">
   <h2>Menu</h2>
   <!-- Sample dishes: replace with the real menu and prices -->
-  <div class="grid">
-    <article>
-      <div class="pic" style="background-image:url('/static/images/food1.jpg')"></div>
-      <h3>Doro Wat</h3><p>Chicken stew served with injera.</p>
-      <p>Ingredients: chicken, egg, onion, berbere<br>Allergens: egg</p><p class="price">Price to be added</p>
-    </article>
-    <article>
-      <div class="pic" style="background-image:url('/static/images/food2.jpg')"></div>
-      <h3>Shiro Wat</h3><p>Chickpea or bean flour stew with injera.</p>
-      <p>Ingredients: shiro flour, onion, garlic<br>Suitable for fasting when made with oil</p><p class="price">Price to be added</p>
-    </article>
-    <article>
-      <div class="pic" style="background-image:url('/static/images/food3.jpg')"></div>
-      <h3>Tibs</h3><p>Sautéed meat with onion and pepper.</p>
-      <p>Ingredients: beef or lamb, onion, pepper<br>Allergens: ask our staff</p><p class="price">Price to be added</p>
-    </article>
-  </div>
+  <div class="grid">{% for i in food %}
+    <article><div class="pic" style="background-image:url('{{ i.src }}')"></div>
+    <h3>{{ i.title }}</h3><p>{{ i.text|linebreaksbr }}</p><p class="price">{{ i.label }}</p></article>
+  {% empty %}<p>Menu coming soon.</p>{% endfor %}</div>
 </section>
 
 <section class="sec tint" id="reserve">

@@ -46,3 +46,25 @@ class TableRequest(models.Model):
 
 class Subscriber(models.Model):
     email = models.EmailField(unique=True)
+class Content(models.Model):
+    SECTIONS = [(s, s.title()) for s in
+                ["hero", "offer", "facility", "gallery", "food", "faq"]]
+    section = models.CharField(max_length=10, choices=SECTIONS)
+    title = models.CharField(max_length=120)
+    text = models.TextField(blank=True)
+    label = models.CharField("price, dates or gallery category", max_length=80, blank=True)
+    image = models.CharField("photo file name or link", max_length=500, blank=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "pk"]
+
+    @property
+    def src(self):
+        from django.templatetags.static import static
+        if not self.image or self.image.startswith("http"):
+            return self.image
+        return static(f"images/{self.image}")
+
+    def __str__(self):
+        return f"{self.section}: {self.title}"

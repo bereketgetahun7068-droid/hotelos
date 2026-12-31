@@ -37,6 +37,15 @@ class RoomType(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2)  # ETB per night
     photo = models.CharField(max_length=100, blank=True,
                              help_text="File name in static/images/rooms")
+    description = models.TextField(blank=True)
+    bed_type = models.CharField(max_length=50, blank=True)
+
+    @property
+    def src(self):
+        from django.templatetags.static import static
+        if not self.photo or self.photo.startswith("http"):
+            return self.photo
+        return static(f"images/{self.photo}")
 
     def __str__(self):
         return self.name

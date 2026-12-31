@@ -23,14 +23,13 @@ INSTALLED_APPS = [
     "reservations",
     "billing",
     "housekeeping",
-     "restaurant",
+    "restaurant",
     "inventory",
     "employees",
     "maintenance",
-    "services", 
-    "accounting", 
+    "services",
+    "accounting",
     "notifications",
-  
 ]
 
 MIDDLEWARE = [
@@ -53,6 +52,7 @@ TEMPLATES = [{
         "django.template.context_processors.request",
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
+        "notifications.context.site_content",
     ]},
 }]
 
@@ -90,6 +90,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
+
 from decimal import Decimal
 
 VAT_RATE = Decimal("0.15")
