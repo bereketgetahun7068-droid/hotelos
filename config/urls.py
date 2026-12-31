@@ -8,6 +8,8 @@ from reservations.guest_views import guest_detail, guests
 from rooms.views import dashboard
 from housekeeping import views as hk
 from website import views as site
+from employees.views import my_work
+from maintenance.views import board as maintenance_board
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -39,4 +41,6 @@ urlpatterns = [
     path("invoice/<int:pk>/", invoice, name="invoice"),
     path("pos/", include("restaurant.urls")),
     path("stock/", include("inventory.urls")),
+    path("my-work/", my_work, name="my_work"),
+    path("maintenance/", maintenance_board, name="maintenance"),
 ]

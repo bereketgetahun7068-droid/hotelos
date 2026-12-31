@@ -25,6 +25,8 @@ INSTALLED_APPS = [
     "housekeeping",
      "restaurant",
     "inventory",
+    "employees",
+    "maintenance",
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Maintenance</h2>
+{% for m in messages %}<div class="alert alert-danger">{{ m }}</div>{% endfor %}
+<form method="post" class="card card-body mb-3">{% csrf_token %}<h5>Report a problem</h5>{{ form.as_p }}
+  <button name="report" class="btn btn-primary">Report</button></form>
+{% if user.can_manage %}<form method="post" class="mb-3">{% csrf_token %}
+  <button name="due" class="btn btn-outline-primary">Create due preventive jobs</button></form>{% endif %}
+{% for j in jobs %}
+<form method="post" class="card card-body mb-2">{% csrf_token %}<input type="hidden" name="job" value="{{ j.pk }}">
+  <strong>{{ j.room|default:"" }} {{ j.asset|default:"" }}: {{ j.description }}</strong>
+  {{ j.get_priority_display }}, {{ j.status }} {{ j.assigned_to|default:"" }}
+  {% if j.photo_link %}<a href="{{ j.photo_link }}">Photo</a>{% endif %}
+  <div class="d-flex flex-wrap gap-2 mt-2">
+  {% if user.can_manage and j.status == "open" %}
+    <select name="user" class="form-select w-auto">{% for s in staff %}<option value="{{ s.pk }}">{{ s }}</option>{% endfor %}</select>
+    <button name="action" value="assign" class="btn btn-secondary">Assign</button>
+  {% elif j.status == "assigned" %}
+    <button name="action" value="start" class="btn btn-primary">Start</button>
+  {% elif j.status == "in_progress" %}
+    {{ cost.as_p }}<button name="action" value="complete" class="btn btn-success">Complete</button>
+  {% elif j.status == "completed" and user.can_manage %}
+    <button name="action" value="close" class="btn btn-success">Inspect and close</button>
+  {% endif %}
+  </div>
+</form>
+{% empty %}<p>No open jobs.</p>{% endfor %}
+{% endblock %}

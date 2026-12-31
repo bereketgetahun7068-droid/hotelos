@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My work</h2>
+{% for m in messages %}<div class="alert alert-danger">{{ m }}</div>{% endfor %}
+{% if me %}
+<form method="post">{% csrf_token %}
+  <button name="in" class="btn btn-success">Clock in</button>
+  <button name="out" class="btn btn-warning">Clock out</button></form>
+<h5 class="mt-3">My shifts</h5>
+<ul>{% for s in shifts %}<li>{{ s.date }}: {{ s.shift }}</li>{% empty %}<li>None.</li>{% endfor %}</ul>
+<h5>My leave</h5>
+<ul>{% for l in leaves %}<li>{{ l.start }} to {{ l.end }}: {{ l.status }}</li>{% empty %}<li>None.</li>{% endfor %}</ul>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button name="leave" class="btn btn-secondary">Request leave</button></form>
+{% else %}<p>No employee record is linked to your account.</p>{% endif %}
+{% if approver %}
+<h5 class="mt-4">Leave waiting for approval</h5>
+{% for l in pending %}
+<form method="post" class="mb-2">{% csrf_token %}{{ l.employee }}: {{ l.start }} to {{ l.end }}, {{ l.reason }}
+  <button name="approve" value="{{ l.pk }}" class="btn btn-sm btn-success">Approve</button>
+  <button name="reject" value="{{ l.pk }}" class="btn btn-sm btn-danger">Reject</button></form>
+{% empty %}<p>None.</p>{% endfor %}
+<h5>Present today</h5>
+<ul>{% for a in present %}<li>{{ a.employee }}: {{ a.time_in|time:"H:i" }} - {{ a.time_out|time:"H:i" }}</li>{% empty %}<li>Nobody yet.</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

@@ -36,6 +36,10 @@ class User(AbstractUser):
     def can_buy(self):
         return self.has_role("Manager", "Storekeeper", "Procurement", "Chef")
 
+    @property
+    def can_work(self):
+        return self.is_superuser or self.groups.exists()
+
 
 class AuditLog(models.Model):
     actor = models.ForeignKey(User, on_delete=models.PROTECT)
