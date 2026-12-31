@@ -14,6 +14,7 @@ from services.views import board as services_board
 from accounting.reports import reports
 from accounting.views import finance
 from notifications.views import inbox
+from reservations.group_views import group_booking
 
 
 urlpatterns = [
@@ -52,4 +53,5 @@ urlpatterns = [
     path("finance/", finance, name="finance"),
     path("reports/", reports, name="reports"),
     path("notifications/", inbox, name="notifications"),
+        path("frontdesk/group/", group_booking, name="group"),
 ]

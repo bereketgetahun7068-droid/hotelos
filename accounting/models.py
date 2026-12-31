@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.utils import timezone
 
-from billing.models import CENT, Invoice, Payment, Refund
+from billing.models import CENT, Invoice, Payment, Refund, with_tax
 from inventory.models import Movement, SupplierInvoice
 from restaurant.models import Order, OrderRefund
 from services.models import ServiceBooking
@@ -110,9 +110,14 @@ def post_all():
         post(f"orderrefund:{r.pk}", day(r.created_at), r.reason,
              ("4100", r.amount, 0), (till(r.order.method), 0, r.amount))
     for b in ServiceBooking.objects.filter(status="done", method__in=["cash", "bank"]):
-        price = b.facility.price
+        if b.price:
+            t = with_tax(b.price)
+        else:
+            t = {"subtotal": b.facility.price, "service": 0, "vat": 0,
+                 "total": b.facility.price}
         post(f"service:{b.pk}", b.date, b.facility.name,
-             (till(b.method), price, 0), ("4300", 0, price))
+             (till(b.method), t["total"], 0), ("4300", 0, t["subtotal"]),
+             ("4200", 0, t["service"]), ("2100", 0, t["vat"]))
     for s in SupplierInvoice.objects.all():
         today = day()
         post(f"supplier:{s.pk}", today, s.number, ("1200", s.amount, 0), ("2000", 0, s.amount))

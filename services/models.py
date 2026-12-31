@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Sum
 
+from billing.models import with_tax
 from reservations.models import Reservation
 
 
@@ -72,6 +73,12 @@ class ServiceBooking(models.Model):
     people = models.PositiveIntegerField(default=1)
     status = models.CharField(max_length=10, default="booked")
     method = models.CharField(max_length=10, blank=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2, null=True, editable=False)
+
+    @property
+    def total_due(self):
+        return with_tax(self.facility.price)["total"]
+
     charge = models.OneToOneField("billing.Charge", null=True, blank=True,
                                   on_delete=models.PROTECT)
 

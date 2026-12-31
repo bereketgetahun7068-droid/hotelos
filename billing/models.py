@@ -70,12 +70,15 @@ def with_tax(subtotal):
             "total": subtotal + service + vat}
 
 
-def room_charge(reservation):
-    nights = (reservation.check_out - reservation.check_in).days
+def nightly_rate(reservation):
     offers = [reservation.rate_plan, reservation.promo, reservation.guest.corporate]
     discount = max([Decimal(o.discount_percent) for o in offers if o], default=0)
-    rate = reservation.room.room_type.price * (100 - discount) / 100
-    return (nights * rate).quantize(CENT)
+    base = reservation.base_rate or reservation.room.room_type.price
+    return (base * (100 - discount) / 100).quantize(CENT)
+
+
+def room_charge(reservation):
+    return (reservation.check_out - reservation.check_in).days * nightly_rate(reservation)
 
 
 def totals(reservation):

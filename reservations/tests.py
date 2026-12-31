@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from accounting.models import JournalLine, post_all
 from accounts.models import User
-from billing.models import Invoice, Payment, balance
+from billing.models import Invoice, Payment, balance, room_charge
 from rooms.models import Hotel, Room, RoomType
 from .models import Guest, Reservation
 
@@ -71,3 +71,14 @@ class HotelTests(TestCase):
         for url in pages:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_price_change_keeps_booked_rate(self):
+        self.room.room_type.price = Decimal("2000")
+        self.room.room_type.save()
+        self.booking.refresh_from_db()
+        self.assertEqual(room_charge(self.booking), Decimal("2000.00"))
+
+    def test_late_cancel_charges_one_night(self):
+        self.client.force_login(self.admin)
+        self.client.post(f"/frontdesk/{self.booking.pk}/cancel/")
+        self.assertEqual(balance(self.booking), Decimal("1265.00"))

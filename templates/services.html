@@ -29,7 +29,7 @@
 <form method="post" class="card card-body mb-2">{% csrf_token %}<input type="hidden" name="pk" value="{{ b.pk }}">
   {{ b.date }} {{ b.start }}: {{ b.facility.name }}, {{ b.customer }} ({{ b.people }})
   <div class="d-flex flex-wrap gap-2">
-    {% if not b.reservation %}<select name="method" class="form-select w-auto">
+    {% if not b.reservation %}<strong>Collect {{ b.total_due }} ETB</strong> <select name="method" class="form-select w-auto">
       <option value="">Paid by...</option><option value="cash">Cash</option><option value="bank">Bank</option></select>{% endif %}
     <button name="action" value="done" class="btn btn-sm btn-success">Done</button>
     <button name="action" value="cancel" class="btn btn-sm btn-outline-danger">Cancel</button>

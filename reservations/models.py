@@ -1,4 +1,5 @@
 import uuid
+from datetime import timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -64,6 +65,8 @@ class Reservation(models.Model):
     ACTIVE = ["confirmed", "checked_in"]
 
     reference = models.CharField(max_length=12, unique=True, null=True, editable=False)
+    group_code = models.CharField(max_length=12, blank=True)
+    base_rate = models.DecimalField(max_digits=10, decimal_places=2, null=True, editable=False)
     guest = models.ForeignKey(Guest, on_delete=models.PROTECT)
     room = models.ForeignKey(Room, on_delete=models.PROTECT)
     check_in = models.DateField()
@@ -72,6 +75,7 @@ class Reservation(models.Model):
     source = models.CharField(max_length=10, choices=SOURCES, default="walk_in")
     special_requests = models.TextField(blank=True)
     cancel_requested = models.BooleanField(default=False)
+    cancel_requested_on = models.DateField(null=True, blank=True, editable=False)
     id_verified = models.BooleanField("ID verified", default=False)
     key_card = models.CharField(max_length=20, blank=True)
     late_checkout = models.TimeField(null=True, blank=True)
@@ -82,9 +86,15 @@ class Reservation(models.Model):
     checked_in_at = models.DateTimeField(null=True, blank=True, editable=False)
     checked_out_at = models.DateTimeField(null=True, blank=True, editable=False)
 
+    @property
+    def free_cancel_until(self):
+        return self.check_in - timedelta(days=settings.FREE_CANCEL_DAYS)
+
     def save(self, *args, **kwargs):
         if not self.reference:
             self.reference = "HT-" + uuid.uuid4().hex[:8].upper()
+        if self.base_rate is None:
+            self.base_rate = self.room.room_type.price
         super().save(*args, **kwargs)
 
     def clean(self):

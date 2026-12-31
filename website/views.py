@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import record
@@ -118,6 +119,7 @@ def request_cancel(request, pk):
     booking = get_object_or_404(
         Reservation, pk=pk, guest__user=request.user, status="confirmed")
     booking.cancel_requested = True
-    booking.save(update_fields=["cancel_requested"])
+    booking.cancel_requested_on = timezone.localdate()
+    booking.save(update_fields=["cancel_requested", "cancel_requested_on"])
     record(request, "asked to cancel", booking)
     return redirect("my_bookings")

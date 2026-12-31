@@ -91,6 +91,7 @@ def handle(request, action):
                     amount=b.facility.price)
             else:
                 b.method = data.get("method", "")
+                b.price = b.facility.price
                 if b.method not in ["cash", "bank"]:
                     return "Choose how the customer paid."
             b.status = "done"

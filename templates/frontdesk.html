@@ -2,7 +2,10 @@
 {% block content %}
 <div class="d-flex justify-content-between">
   <h2>Front desk</h2>
-  <a class="btn btn-primary align-self-center" href="{% url 'walk_in' %}">Walk-in booking</a>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary align-self-center" href="{% url 'walk_in' %}">Walk-in booking</a>
+    <a class="btn btn-outline-primary align-self-center" href="{% url 'group' %}">Group booking</a>
+  </div>
 </div>
 {% for message in messages %}
   <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %}">{{ message }}</div>
@@ -13,7 +16,7 @@
 <table class="table table-striped align-middle">
   {% for b in bookings %}
   <tr>
-    <td><a href="{% url 'bill' b.pk %}">{{ b.reference }}</a></td>
+    <td><a href="{% url 'bill' b.pk %}">{{ b.reference }}</a><br><small>{{ b.group_code }}</small></td>
     <td>{{ b.guest }}{% if b.cancel_requested %} <span class="badge bg-danger">Wants to cancel</span>{% endif %}</td>
     <td>{{ b.room }}</td>
     <td>{{ b.check_in }} to {{ b.check_out }}{% if b.late_checkout %}<br><small>Late: {{ b.late_checkout }}</small>{% endif %}</td>

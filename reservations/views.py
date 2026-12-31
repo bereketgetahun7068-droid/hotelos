@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import record
 from accounts.permissions import role_required
-from billing.models import Charge, Invoice, balance, room_charge
+from billing.models import Charge, Invoice, balance, nightly_rate, room_charge
 from rooms.models import Room
 from .forms import StayForm, TransferForm, WalkInForm
 from .models import Guest, LoyaltyTransaction, Reservation
@@ -165,13 +165,22 @@ def check_out(request, pk):
 @transaction.atomic
 def close_booking(request, pk, new_status):
     booking = get_object_or_404(Reservation.objects.select_for_update(), pk=pk)
+    today = timezone.localdate()
     if booking.status != "confirmed":
         messages.error(request, "Only confirmed bookings can be changed.")
-    elif new_status == "no_show" and booking.check_in > timezone.localdate():
+    elif new_status == "no_show" and booking.check_in > today:
         messages.error(request, "The arrival date has not come yet.")
     else:
+        asked = booking.cancel_requested_on or today
+        late = new_status == "no_show" or asked > booking.free_cancel_until
         booking.status = new_status
         booking.save()
+        if late:
+            Charge.objects.create(reservation=booking, amount=nightly_rate(booking),
+                                  description="Cancellation fee (one night)")
+            Invoice.issue(booking)
         record(request, booking.get_status_display().lower(), booking)
         messages.success(request, f"{booking.reference}: {booking.get_status_display()}.")
+        if late or balance(booking) < 0:
+            return redirect("bill", pk=pk)
     return redirect("frontdesk")
