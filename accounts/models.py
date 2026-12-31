@@ -69,3 +69,6 @@ class AuditLog(models.Model):
 
 def record(request, action, target):
     AuditLog.objects.create(actor=request.user, action=action, target=str(target)[:100])
+class LoginFailure(models.Model):
+    username = models.CharField(max_length=150, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)

@@ -83,3 +83,8 @@ class HotelTests(TestCase):
         self.client.force_login(self.admin)
         self.client.post(f"/frontdesk/{self.booking.pk}/cancel/")
         self.assertEqual(balance(self.booking), Decimal("1265.00"))
+
+    def test_login_locks_after_five_failures(self):
+        for _ in range(5):
+            self.assertFalse(self.client.login(username="boss", password="wrong"))
+        self.assertFalse(self.client.login(username="boss", password="x-Strong-pass-1"))
