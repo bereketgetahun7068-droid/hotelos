@@ -28,6 +28,8 @@ INSTALLED_APPS = [
     "employees",
     "maintenance",
     "services", 
+    "accounting", 
+    "notifications",
   
 ]
 
@@ -92,3 +94,12 @@ from decimal import Decimal
 
 VAT_RATE = Decimal("0.15")
 SERVICE_RATE = Decimal("0.10")
+
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-relay.brevo.com")
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "hotel@example.com")
+EMAIL_TIMEOUT = 10

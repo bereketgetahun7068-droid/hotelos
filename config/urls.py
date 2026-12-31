@@ -11,6 +11,9 @@ from website import views as site
 from employees.views import my_work
 from maintenance.views import board as maintenance_board
 from services.views import board as services_board
+from accounting.reports import reports
+from accounting.views import finance
+from notifications.views import inbox
 
 
 urlpatterns = [
@@ -45,5 +48,8 @@ urlpatterns = [
     path("stock/", include("inventory.urls")),
     path("my-work/", my_work, name="my_work"),
     path("maintenance/", maintenance_board, name="maintenance"),
-path("services/", services_board, name="services"),
+    path("services/", services_board, name="services"),
+    path("finance/", finance, name="finance"),
+    path("reports/", reports, name="reports"),
+    path("notifications/", inbox, name="notifications"),
 ]

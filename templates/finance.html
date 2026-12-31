@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Finance</h2>
+{% for m in messages %}<div class="alert alert-info">{{ m }}</div>{% endfor %}
+<form method="post" class="mb-3">{% csrf_token %}
+  <button name="post" class="btn btn-primary">Post new transactions</button>
+  <a class="btn btn-outline-secondary" href="?export=1">Export CSV</a></form>
+<h4>Trial balance</h4>
+<table class="table">
+  <tr><th>Account</th><th>Debit</th><th>Credit</th></tr>
+  {% for r in rows %}<tr><td>{{ r.account__code }} {{ r.account__name }}</td><td>{{ r.debit }}</td><td>{{ r.credit }}</td></tr>{% endfor %}
+  <tr><th>Total</th><th>{{ debit }}</th><th>{{ credit }}</th></tr>
+</table>
+<p>Profit: <strong>{{ profit }}</strong><br>
+Balance sheet: assets {{ assets }}, liabilities {{ liabilities }}, equity {{ equity }}</p>
+<h4>Record an expense</h4>
+<form method="post" style="max-width: 420px">{% csrf_token %}{{ form.as_p }}
+  <button name="expense" class="btn btn-secondary">Save</button></form>
+<h4 class="mt-3">Bank lines to match</h4>
+{% for l in bank %}
+<form method="post">{% csrf_token %}{{ l.entry.date }} {{ l.entry.memo }}: in {{ l.debit }}, out {{ l.credit }}
+  <button name="match" value="{{ l.pk }}" class="btn btn-sm btn-outline-success">On statement</button></form>
+{% empty %}<p>None.</p>{% endfor %}
+{% endblock %}

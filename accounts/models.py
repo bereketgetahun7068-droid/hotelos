@@ -44,6 +44,18 @@ class User(AbstractUser):
     def can_work(self):
         return self.is_superuser or self.groups.exists()
 
+    @property
+    def can_finance(self):
+        return self.has_role("Manager", "Accountant")
+
+    @property
+    def can_report(self):
+        return self.has_role("Manager", "Accountant", "Owner")
+
+    @property
+    def unread(self):
+        return self.notification_set.filter(read=False).count()
+
 
 class AuditLog(models.Model):
     actor = models.ForeignKey(User, on_delete=models.PROTECT)
